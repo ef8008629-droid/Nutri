@@ -8,17 +8,86 @@
   <title>Nutri — Contador de Calorías y Planificador</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    :root {
+      color-scheme: light;
+      --background: #eef0f3;
+      --foreground: #18181b;
+      --card: #ffffff;
+      --card-border: #e5e7eb;
+      --border: #dfe3e8;
+      --secondary: #f3f4f6;
+      --sidebar: #fafafa;
+      --content: #ffffff;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --background: #0d0d10;
+        --foreground: #f4f4f5;
+        --card: #18181c;
+        --card-border: #2a2a33;
+        --border: #303039;
+        --secondary: #24242b;
+        --sidebar: #121216;
+        --content: #121216;
+        --muted-foreground: #a1a1aa;
+        --placeholder: #71717a;
+      }
+    }
+    .dark, [data-theme="dark"] {
+      color-scheme: dark;
+      --background: #0d0d10;
+      --foreground: #f4f4f5;
+      --card: #18181c;
+      --card-border: #2a2a33;
+      --border: #303039;
+      --secondary: #24242b;
+      --sidebar: #121216;
+      --content: #121216;
+      --muted-foreground: #a1a1aa;
+      --placeholder: #71717a;
+    }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: var(--background);
+      background-color: var(--background);
       color: var(--foreground);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       font-size: 14px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+    }
+    #modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    #modal-backdrop [role="dialog"] {
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    #modal-backdrop [role="dialog"] > div,
+    #modal-body {
+      background-color: var(--card);
+    }
+    #app > aside {
+      background-color: var(--sidebar);
+      border-right-color: var(--border);
+    }
+    #app header,
+    #app nav.fixed {
+      background-color: var(--card);
+      border-color: var(--border);
+    }
+    select.input-base option {
+      background-color: var(--card);
+      color: var(--foreground);
     }
     .tabular { font-variant-numeric: tabular-nums; }
     .brand-amber { background-color: #FFC300; color: #18181b; }
@@ -105,8 +174,7 @@
     // =========================================================================
     // STORAGE KEY & DATE HELPERS (Local timezone safe)
     // =========================================================================
-    const STORAGE_KEY = "nutri_app_v1";
-    const LEGACY_STORAGE_KEY = "fitia_replica_v1";
+    const STORAGE_KEY = "nutri_app_clean_v1";
 
     function pad2(n) { return String(n).padStart(2, "0"); }
     function localDateStr(date = new Date()) {
@@ -601,7 +669,7 @@
       { id: "deficit-ar", name: "Déficit Calórico AR", desc: "Comidas reales argentinas manteniendo el rango verde cada día.", members: 1248, challenge: "Reto de enero: 7 días dentro de tu rango" },
       { id: "airfryer",   name: "Cocina en Air Fryer", desc: "Ideas rápidas y crocantes sin exceso de aceite.", members: 864, challenge: "5 cenas fit en menos de 20 min" },
       { id: "ayuno-168",  name: "Ayuno 16:8",          desc: "Acompañamiento diario para sostener tu ventana y rachas.", members: 692, challenge: "Completar 10 ayunos de 16h" },
-      { id: "volumen",    name: "Volumen Limpio",      desc: "Superávit controlado, fuerza y buena proteína.", members: 513, challenge: "Cumplir tu meta de proteína 5 días seguidos" }
+      { id: "volumen",    name: "Volumen Limpio",      desc: "Superávit controlado y buena proteína.", members: 513, challenge: "Cumplir tu meta de proteína 5 días seguidos" }
     ];
 
     // =========================================================================
@@ -622,171 +690,72 @@
 
     function createDefaultState() {
       const today = localDateStr();
-      const calorieTarget = 2100;
-      const logsByDate = {};
-
-      // Seed 6 prior days for realistic charts & streaks
-      const histMeals = [
-        [ { f: "avena", g: 50 }, { f: "pollo_pechuga", g: 180 }, { f: "arroz_integral", g: 180 }, { f: "yogur_griego", g: 150 }, { f: "salmon", g: 160 }, { f: "palta", g: 70 }, { f: "banana", g: 120 }, { f: "huevo", g: 110 }, { f: "pan_integral", g: 60 }, { f: "aceite_oliva", g: 15 } ],
-        [ { f: "huevo", g: 165 }, { f: "pan_integral", g: 60 }, { f: "milanesa_pollo", g: 150 }, { f: "papa_cocida", g: 200 }, { f: "atun_agua", g: 120 }, { f: "garbanzos", g: 140 }, { f: "almendras", g: 30 }, { f: "manzana", g: 160 }, { f: "dulce_leche", g: 20 } ],
-        [ { f: "yogur_griego", g: 180 }, { f: "granola", g: 40 }, { f: "bife_chorizo", g: 180 }, { f: "batata", g: 180 }, { f: "lentejas", g: 160 }, { f: "pollo_pechuga", g: 140 }, { f: "empanada_carne", g: 200 }, { f: "aceite_oliva", g: 12 } ],
-        [ { f: "avena", g: 55 }, { f: "proteina_whey", g: 30 }, { f: "leche_desc", g: 250 }, { f: "fideos_cocidos", g: 200 }, { f: "carne_picada", g: 130 }, { f: "merluza", g: 180 }, { f: "calabaza", g: 200 }, { f: "palta", g: 65 }, { f: "galleta_arroz", g: 27 } ],
-        [ { f: "huevo", g: 110 }, { f: "pan_integral", g: 60 }, { f: "palta", g: 70 }, { f: "pollo_pechuga", g: 170 }, { f: "quinoa", g: 180 }, { f: "pizza_muzza", g: 220 }, { f: "coca_zero", g: 354 }, { f: "banana", g: 120 } ],
-        [ { f: "yogur_griego", g: 180 }, { f: "frutillas", g: 120 }, { f: "bife_chorizo", g: 180 }, { f: "arroz_integral", g: 180 }, { f: "atun_agua", g: 120 }, { f: "papa_cocida", g: 170 }, { f: "ricota_magra", g: 100 }, { f: "nueces", g: 25 } ]
-      ];
-      for (let i = 6; i >= 1; i--) {
-        const dStr = addDays(today, -i);
-        const set = histMeals[6 - i];
-        logsByDate[dStr] = {
-          meals: {
-            desayuno: set.slice(0, 2).map(x => makeLogItem(x.f, x.g, true)),
-            almuerzo: set.slice(2, 5).map(x => makeLogItem(x.f, x.g, true)),
-            merienda: set.slice(5, 6).map(x => makeLogItem(x.f, x.g, true)),
-            cena:     set.slice(6).map(x => makeLogItem(x.f, x.g, true))
-          },
-          waterMl: 1750 + (i % 4) * 250,
-          exercises: i % 2 === 0 ? [{ id: uid("ex"), name: "Entrenamiento de fuerza", kcal: 240, mins: 45, source: "Manual" }] : [],
-          medsTaken: { m_creatina: ["09:00"], m_vitd: ["09:00"], ...(i % 2 === 0 ? { m_mag: ["22:00"] } : {}) }
-        };
-      }
-
-      // Today's initial sample day (partially checked so user sees live range bar!)
-      logsByDate[today] = {
-        meals: {
-          desayuno: [
-            makeLogItem("pan_integral", 60, true),
-            makeLogItem("palta", 70, true),
-            makeLogItem("huevo", 110, true),
-            makeLogItem("cafe_con_leche", 250, true)
-          ],
-          almuerzo: [
-            makeLogItem("pollo_pechuga", 170, true),
-            makeLogItem("arroz_integral", 180, true),
-            makeLogItem("brocoli", 120, true),
-            makeLogItem("aceite_oliva", 10, true)
-          ],
-          merienda: [
-            makeLogItem("yogur_griego", 150, false),
-            makeLogItem("frutillas", 100, false),
-            makeLogItem("almendras", 20, false)
-          ],
-          cena: [
-            makeLogItem("merluza", 180, false),
-            makeLogItem("calabaza", 180, false),
-            makeLogItem("tomate", 120, false)
-          ]
-        },
-        waterMl: 1250,
-        exercises: [{ id: uid("ex"), name: "Caminata activa (6.400 pasos)", kcal: 190, mins: 38, source: "Manual" }],
-        medsTaken: { m_creatina: ["08:30"], m_vitd: ["08:30"] }
-      };
-
-      const weightLogs = [
-        { date: addDays(today, -28), kg: 78.8 },
-        { date: addDays(today, -24), kg: 78.5 },
-        { date: addDays(today, -20), kg: 78.1 },
-        { date: addDays(today, -16), kg: 77.9 },
-        { date: addDays(today, -12), kg: 77.4 },
-        { date: addDays(today, -8),  kg: 77.0 },
-        { date: addDays(today, -4),  kg: 76.6 },
-        { date: today,               kg: 76.3 }
-      ];
+      const calorieTarget = 2000;
 
       return {
-        version: 1,
+        version: 2,
         selectedDate: today,
         activeTab: "plan",
         foodSubTab: "buscar",
         progressSubTab: "peso",
         coachSubTab: "chat",
         profile: {
-          name: "Lucas",
+          name: "",
           sex: "male",
-          age: 29,
-          heightCm: 176,
+          age: null,
+          heightCm: null,
           activity: "moderate",
-          goalType: "cut",
-          goalWeightKg: 73.0,
-          weeklyRateKg: -0.5,
-          dietType: "high_protein",
+          goalType: "maintain",
+          goalWeightKg: null,
+          weeklyRateKg: 0,
+          dietType: "balanced",
           calorieTarget,
           rangePct: 5,
-          customRange: { enabled: false, min: 1995, max: 2205 },
-          macros: macrosFromKcal(calorieTarget, "high_protein"),
-          waterGoalMl: 2500,
+          customRange: { enabled: false, min: 1900, max: 2100 },
+          macros: macrosFromKcal(calorieTarget, "balanced"),
+          waterGoalMl: 2000,
           mealCount: 4,
           planMode: "mixed",
           dynamicCalories: true,
-          includeExerciseInBalance: false,
+          defaultPrep: "cooked",
           region: "Argentina",
-          preferences: { dislikes: ["hígado"], dietary: [] },
-          reminders: [
-            { id: "rem_des", label: "Desayuno", time: "08:30", enabled: true, type: "meal" },
-            { id: "rem_alm", label: "Almuerzo", time: "13:00", enabled: true, type: "meal" },
-            { id: "rem_agua", label: "Tomar un vaso de agua", time: "16:00", enabled: true, type: "water" },
-            { id: "rem_peso", label: "Registrar peso en ayunas", time: "07:45", enabled: false, type: "weight" },
-            { id: "rem_sup", label: "Magnesio nocturno", time: "22:00", enabled: true, type: "meds" }
-          ]
+          preferences: { dislikes: [], dietary: [] },
+          reminders: []
         },
-        logsByDate,
+        logsByDate: {},
         customFoods: [],
         customRecipes: [],
-        favorites: { foods: ["pollo_pechuga", "huevo", "palta", "yogur_griego", "avena"], recipes: ["r_tostada_palta_huevo", "r_pollo_arroz_brocoli"] },
+        favorites: { foods: [], recipes: [] },
         fasting: {
-          active: true,
+          active: false,
           protocol: "16:8",
           fastingHours: 16,
-          startTs: Date.now() - Math.round(11.4 * 3600 * 1000),
+          startTs: null,
           windowStart: "12:00",
           windowEnd: "20:00",
           syncMeals: false,
-          reminders: true,
-          history: [
-            { id: uid("fh"), date: addDays(today, -3), hours: 16.2, targetHours: 16, completedAt: "12:12" },
-            { id: uid("fh"), date: addDays(today, -2), hours: 15.8, targetHours: 16, completedAt: "11:48" },
-            { id: uid("fh"), date: addDays(today, -1), hours: 16.5, targetHours: 16, completedAt: "12:30" }
-          ]
+          reminders: false,
+          history: []
         },
-        weightLogs,
-        bodyFatLogs: [
-          { date: addDays(today, -28), pct: 21.4, source: "Manual" },
-          { date: addDays(today, -14), pct: 20.5, source: "Calculadora Navy" },
-          { date: today,               pct: 19.7, source: "Calculadora Navy" }
-        ],
-        measurements: [
-          { date: addDays(today, -28), waist: 88, hip: 98, chest: 100, arm: 34.5, thigh: 57 },
-          { date: today,               waist: 85, hip: 97, chest: 100, arm: 34.8, thigh: 56.5 }
-        ],
-        meds: [
-          { id: "m_creatina", name: "Creatina monohidrato", dose: "5 g", times: ["08:30"], notes: "Con desayuno o post-entreno", active: true },
-          { id: "m_vitd", name: "Vitamina D3", dose: "2000 UI", times: ["08:30"], notes: "Con comida con grasa", active: true },
-          { id: "m_mag", name: "Citrato de magnesio", dose: "400 mg", times: ["22:00"], notes: "Antes de dormir", active: true }
-        ],
-        shoppingList: { range: "day", checked: {}, customItems: [] },
+        weightLogs: [],
+        bodyFatLogs: [],
+        measurements: [],
+        meds: [],
+        shoppingList: { range: "day", checked: {}, customItems: [], asRaw: true },
         syncMembers: [
-          { id: "me", name: "Lucas (Yo)", kcalTarget: calorieTarget, role: "Principal", active: true },
-          { id: "partner", name: "Sofía", kcalTarget: 1650, role: "Sincronizada", active: false }
+          { id: "me", name: "Yo", kcalTarget: calorieTarget, role: "Principal", active: true }
         ],
-        syncOptions: { syncGrocery: true, syncFavorites: true, cookingMode: false },
-        connectedApps: { appleHealth: false, healthConnect: false, garmin: false, fitbit: false, strava: false },
+        syncOptions: { syncGrocery: false, syncFavorites: false, cookingMode: false },
         teams: {
-          joinedIds: ["deficit-ar", "airfryer"],
-          activeChallenge: "ene-7d",
+          joinedIds: [],
+          activeChallenge: "",
           customTeams: [],
-          messages: {
-            "deficit-ar": [
-              { id: "tm1", author: "Martín G.", text: "Metí 5 días seguidos en rango verde con milanesa al horno y criolla.", ts: "Hace 2 h" },
-              { id: "tm2", author: "Valentina R.", text: "Tip: sumar clara extra al omelette levanta +11g proteína por 50 kcal.", ts: "Hace 35 min" }
-            ],
-            "airfryer": [
-              { id: "tm3", author: "Camila P.", text: "Batata en bastones 18 min a 190°C con pimentón, queda increíble.", ts: "Ayer" }
-            ]
-          }
+          messages: {}
         },
         coachHistory: [
           {
             role: "assistant",
-            text: "¡Hola! Soy tu Nutri Coach. Analizo tus comidas registradas (en crudo o cocido), tus metas manuales de calorías y macros, hidratación, ayuno y suplementos en tiempo real. ¿Qué revisamos hoy?",
+            text: "¡Hola! Soy tu Nutri Coach. Registrá tus comidas, agua y metas para que pueda analizar tu día. ¿Qué querés revisar?",
             ts: "Ahora"
           }
         ],
@@ -798,8 +767,8 @@
         recipeMealFilter: "Todas",
         recipeTagFilter: "Todas",
         recipeSearch: "",
-        compareIds: ["pollo_pechuga", "bife_chorizo"],
-        comparePreps: { 0: "cooked", 1: "raw", 2: "cooked" },
+        compareIds: [],
+        comparePreps: { 0: "cooked", 1: "cooked", 2: "cooked" },
         progressRange: 30,
         lastBarcode: "",
         printMode: "plan"
@@ -845,12 +814,12 @@
     }
 
     // =========================================================================
-    // LOAD / SAVE STATE (migrates seamlessly from legacy key)
+    // LOAD / SAVE STATE
     // =========================================================================
     let storageAvailable = true;
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.profile) return createDefaultState();
@@ -860,7 +829,7 @@
         if (!merged.profile.defaultPrep) merged.profile.defaultPrep = "cooked";
         merged.shoppingList = Object.assign({}, def.shoppingList, parsed.shoppingList || {});
         if (typeof merged.shoppingList.asRaw !== "boolean") merged.shoppingList.asRaw = true;
-        if (!merged.comparePreps) merged.comparePreps = { 0: "cooked", 1: "raw", 2: "cooked" };
+        if (!merged.comparePreps) merged.comparePreps = { 0: "cooked", 1: "cooked", 2: "cooked" };
         if (!merged.foodListPrep) merged.foodListPrep = merged.profile.defaultPrep;
         return merged;
       } catch (e) {
@@ -893,7 +862,7 @@
         const slots = MEAL_SLOTS_BY_COUNT[state.profile.mealCount] || MEAL_SLOTS_BY_COUNT[4];
         const meals = {};
         slots.forEach(s => { meals[s] = []; });
-        state.logsByDate[dateStr] = { meals, waterMl: 0, exercises: [], medsTaken: {} };
+        state.logsByDate[dateStr] = { meals, waterMl: 0, medsTaken: {} };
       }
       return state.logsByDate[dateStr];
     }
@@ -952,29 +921,23 @@
           t.novaKcal[n.nova] = (t.novaKcal[n.nova] || 0) + n.kcal;
         });
       });
-      const exerciseKcal = (day.exercises || []).reduce((a, b) => a + (Number(b.kcal) || 0), 0);
-      t.exerciseKcal = round0(exerciseKcal);
       return t;
     }
 
     function getTargetRange(dateStr = state.selectedDate) {
-      const base = Number(state.profile.calorieTarget) || 2000;
-      const exBonus = state.profile.includeExerciseInBalance ? dayTotals(dateStr).exerciseKcal : 0;
-      const target = base + exBonus;
+      const target = Number(state.profile.calorieTarget) || 2000;
       if (state.profile.customRange && state.profile.customRange.enabled) {
         return {
           target,
-          min: (Number(state.profile.customRange.min) || base - 100) + exBonus,
-          max: (Number(state.profile.customRange.max) || base + 100) + exBonus,
-          exBonus
+          min: Number(state.profile.customRange.min) || target - 100,
+          max: Number(state.profile.customRange.max) || target + 100
         };
       }
       const pct = clamp(Number(state.profile.rangePct) || 5, 1, 25) / 100;
       return {
         target,
         min: round0(target * (1 - pct)),
-        max: round0(target * (1 + pct)),
-        exBonus
+        max: round0(target * (1 + pct))
       };
     }
 
@@ -985,8 +948,8 @@
     }
 
     function calcTDEE(p, weightKg) {
-      const w = Number(weightKg) || 75;
-      const h = Number(p.heightCm) || 175;
+      const w = Number(weightKg) || 70;
+      const h = Number(p.heightCm) || 170;
       const a = Number(p.age) || 30;
       const bmr = p.sex === "female"
         ? 10 * w + 6.25 * h - 5 * a - 161
@@ -999,7 +962,7 @@
 
     function currentWeight() {
       const sorted = [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date));
-      return sorted.length ? sorted[sorted.length - 1].kg : 75;
+      return sorted.length ? sorted[sorted.length - 1].kg : null;
     }
 
     function calcStreak() {
@@ -1035,13 +998,13 @@
       closeModal();
       const root = document.getElementById("modal-root");
       root.innerHTML = `
-        <div id="modal-backdrop" class="fixed inset-0 z-[70] bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div class="card-surface w-full ${widthClass} max-h-[92vh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl shadow-2xl fade-in" role="dialog" aria-modal="true">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
+        <div id="modal-backdrop" class="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div class="card-surface bg-[var(--card)] w-full ${widthClass} max-h-[92vh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl shadow-2xl fade-in" role="dialog" aria-modal="true">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
               <h2 class="font-semibold text-base">${esc(title)}</h2>
               <button id="modal-close-btn" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" aria-label="Cerrar">${ICONS.close}</button>
             </div>
-            <div id="modal-body" class="p-4 overflow-y-auto space-y-4">${bodyHtml}</div>
+            <div id="modal-body" class="p-4 overflow-y-auto space-y-4 bg-[var(--card)]">${bodyHtml}</div>
           </div>
         </div>
       `;
@@ -1372,15 +1335,16 @@
         .filter(w => state.progressRange >= 999 || w.date >= cutoff)
         .sort((a, b) => a.date.localeCompare(b.date));
       if (!pts.length) return `<p class="text-xs text-[var(--muted-foreground)] py-8 text-center">Sin registros de peso en este período.</p>`;
-      const goal = Number(state.profile.goalWeightKg) || pts[pts.length - 1].kg;
-      const vals = [...pts.map(p => p.kg), goal];
+      const hasGoal = Number(state.profile.goalWeightKg) > 0;
+      const goal = hasGoal ? Number(state.profile.goalWeightKg) : null;
+      const vals = hasGoal ? [...pts.map(p => p.kg), goal] : pts.map(p => p.kg);
       const minV = Math.floor(Math.min(...vals) - 1);
       const maxV = Math.ceil(Math.max(...vals) + 1);
       const W = 560, H = 200, padL = 44, padR = 16, padT = 16, padB = 30;
       const xOf = (i) => pts.length === 1 ? (W - padL - padR) / 2 + padL : padL + (i / (pts.length - 1)) * (W - padL - padR);
       const yOf = (v) => padT + (1 - (v - minV) / Math.max(0.1, maxV - minV)) * (H - padT - padB);
       const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(p.kg).toFixed(1)}`).join(" ");
-      const goalY = yOf(goal).toFixed(1);
+      const goalY = hasGoal ? yOf(goal).toFixed(1) : null;
       const areaD = `${pathD} L${xOf(pts.length - 1).toFixed(1)},${H - padB} L${xOf(0).toFixed(1)},${H - padB} Z`;
       const yTicks = [minV, round1((minV + maxV) / 2), maxV];
       const labelStep = Math.max(1, Math.ceil(pts.length / 5));
@@ -1397,8 +1361,10 @@
             <line x1="${padL}" x2="${W - padR}" y1="${yOf(t)}" y2="${yOf(t)}" stroke="var(--border)" stroke-dasharray="3 3"/>
             <text x="${padL - 6}" y="${yOf(t) + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${t}</text>
           `).join("")}
-          <line x1="${padL}" x2="${W - padR}" y1="${goalY}" y2="${goalY}" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <text x="${W - padR}" y="${Number(goalY) - 5}" text-anchor="end" fill="#16a34a" font-size="12" font-weight="600">Meta ${goal} kg</text>
+          ${hasGoal ? `
+            <line x1="${padL}" x2="${W - padR}" y1="${goalY}" y2="${goalY}" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="${W - padR}" y="${Number(goalY) - 5}" text-anchor="end" fill="#16a34a" font-size="12" font-weight="600">Meta ${goal} kg</text>
+          ` : ""}
           <path d="${areaD}" fill="url(#wtGrad)"/>
           <path d="${pathD}" fill="none" stroke="#FFC300" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           ${pts.map((p, i) => `
@@ -1608,41 +1574,6 @@
                 <button onclick="App.addWater(-250)" class="btn-ghost px-2.5 py-1 text-xs">-250 ml</button>
                 <button onclick="App.addWater(250)" class="btn-primary px-3 py-1 text-xs flex-1">+250 ml (1 vaso)</button>
                 <button onclick="App.addWater(500)" class="btn-ghost px-2.5 py-1 text-xs">+500 ml</button>
-              </div>
-            </section>
-
-            <!-- Exercise & Activity Sync -->
-            <section class="card-surface p-4 space-y-2.5 no-print">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="text-[#f97316]">${ICONS.flame}</span>
-                  <span class="font-semibold text-sm">Actividad física</span>
-                </div>
-                <span class="text-xs font-semibold tabular">${tot.exerciseKcal} kcal</span>
-              </div>
-              ${(day.exercises || []).length ? `
-                <div class="space-y-1.5">
-                  ${day.exercises.map(ex => `
-                    <div class="flex items-center justify-between text-xs py-1 border-b border-[var(--border)] last:border-0">
-                      <div class="min-w-0">
-                        <div class="font-medium truncate">${esc(ex.name)}</div>
-                        <div class="text-[var(--muted-foreground)]">${ex.mins} min · ${esc(ex.source)}</div>
-                      </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <span class="tabular font-medium">+${ex.kcal} kcal</span>
-                        <button onclick="App.removeExercise('${ex.id}')" class="text-[var(--muted-foreground)] hover:text-red-500 p-1" aria-label="Eliminar">${ICONS.trash}</button>
-                      </div>
-                    </div>`).join("")}
-                </div>` : `<p class="text-xs text-[var(--muted-foreground)]">Sin entrenamientos cargados hoy.</p>`}
-              <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] cursor-pointer">
-                  <input type="checkbox" ${state.profile.includeExerciseInBalance ? "checked" : ""} onchange="App.toggleExerciseBonus(this.checked)" class="accent-[#FFC300]" />
-                  Sumar al balance
-                </label>
-                <div class="flex gap-1.5">
-                  <button onclick="App.openSyncAppsModal()" class="btn-ghost px-2.5 py-1 text-xs flex items-center gap-1">${ICONS.sync} Sync</button>
-                  <button onclick="App.openAddExerciseModal()" class="btn-ghost px-2.5 py-1 text-xs flex items-center gap-1">${ICONS.plus} Actividad</button>
-                </div>
               </div>
             </section>
 
@@ -2000,7 +1931,7 @@
                   </tr>
                 </tbody>
               </table>
-            </div>` : ""}
+            </div>` : `<div class="card-surface p-6 text-center text-xs text-[var(--muted-foreground)]">Elegí hasta 3 alimentos arriba para compararlos lado a lado.</div>`}
         </div>`;
     }
 
@@ -2024,6 +1955,7 @@
             </div>
           </div>
           ${multiplier > 1.01 ? `<p class="text-xs px-3 py-2 rounded-xl bg-[#FFC300]/15 text-[var(--foreground)]">Modo Cocina activo: cantidades ajustadas ×${multiplier.toFixed(2)} para ${state.syncMembers.filter(m=>m.active).map(m=>m.name).join(" + ")} (${daysCount} día/s).</p>` : ""}
+          ${cats.length ? `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${cats.map(cat => `
               <section class="card-surface p-4 space-y-2">
@@ -2043,7 +1975,7 @@
                   }).join("")}
                 </div>
               </section>`).join("")}
-          </div>
+          </div>` : `<div class="card-surface p-6 text-center text-xs text-[var(--muted-foreground)]">Todavía no hay alimentos cargados para este período. Agregá comidas en tu plan para armar la lista automáticamente.</div>`}
           <div class="card-surface p-3 space-y-2 no-print">
             <div class="flex gap-2">
               <input id="custom-shop-input" class="input-base text-xs" placeholder="Agregar extra (ej. Papel cocina, café en grano)…" />
@@ -2164,11 +2096,16 @@
     // =========================================================================
     function renderProgressView() {
       const cw = currentWeight();
-      const firstW = state.weightLogs.length ? [...state.weightLogs].sort((a,b)=>a.date.localeCompare(b.date))[0].kg : cw;
-      const gw = Number(state.profile.goalWeightKg) || cw;
-      const totalDelta = Math.abs(firstW - gw) || 1;
-      const doneDelta = Math.max(0, Math.abs(firstW - gw) - Math.abs(cw - gw));
-      const pctGoal = clamp(round0((doneDelta / totalDelta) * 100), 0, 100);
+      const sortedW = [...state.weightLogs].sort((a,b)=>a.date.localeCompare(b.date));
+      const firstW = sortedW.length ? sortedW[0].kg : null;
+      const hasGoal = Number(state.profile.goalWeightKg) > 0;
+      const gw = hasGoal ? Number(state.profile.goalWeightKg) : null;
+      let pctGoal = 0;
+      if (cw !== null && firstW !== null && hasGoal) {
+        const totalDelta = Math.abs(firstW - gw) || 1;
+        const doneDelta = Math.max(0, Math.abs(firstW - gw) - Math.abs(cw - gw));
+        pctGoal = clamp(round0((doneDelta / totalDelta) * 100), 0, 100);
+      }
       const lastBf = state.bodyFatLogs[state.bodyFatLogs.length - 1];
       const lastM = state.measurements[state.measurements.length - 1];
       const st = state.progressSubTab;
@@ -2187,13 +2124,13 @@
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="card-surface p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Peso actual</div>
-            <div class="text-2xl font-bold tabular mt-0.5">${cw} kg</div>
-            <div class="text-xs text-[#16a34a] tabular mt-0.5">${round1(cw - firstW) > 0 ? '+' : ''}${round1(cw - firstW)} kg total</div>
+            <div class="text-2xl font-bold tabular mt-0.5">${cw !== null ? `${cw} kg` : "—"}</div>
+            <div class="text-xs ${cw !== null ? 'text-[#16a34a]' : 'text-[var(--muted-foreground)]'} tabular mt-0.5">${cw !== null && firstW !== null ? `${round1(cw - firstW) > 0 ? '+' : ''}${round1(cw - firstW)} kg total` : "Sin registros"}</div>
           </div>
           <div class="card-surface p-3.5">
-            <div class="text-xs text-[var(--muted-foreground)]">Progreso hacia ${gw} kg</div>
-            <div class="text-2xl font-bold tabular mt-0.5">${pctGoal}%</div>
-            <div class="h-1.5 rounded-full bg-[var(--secondary)] mt-1.5 overflow-hidden"><div class="h-full bg-[#16a34a] rounded-full" style="width:${pctGoal}%"></div></div>
+            <div class="text-xs text-[var(--muted-foreground)]">${hasGoal ? `Progreso hacia ${gw} kg` : "Meta de peso"}</div>
+            <div class="text-2xl font-bold tabular mt-0.5">${hasGoal && cw !== null ? `${pctGoal}%` : "—"}</div>
+            <div class="h-1.5 rounded-full bg-[var(--secondary)] mt-1.5 overflow-hidden"><div class="h-full bg-[#16a34a] rounded-full" style="width:${hasGoal && cw !== null ? pctGoal : 0}%"></div></div>
           </div>
           <div class="card-surface p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Grasa corporal</div>
@@ -2203,7 +2140,7 @@
           <div class="card-surface p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Cintura</div>
             <div class="text-2xl font-bold tabular mt-0.5">${lastM ? `${lastM.waist} cm` : '—'}</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Meta ${state.profile.weeklyRateKg} kg/sem</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${state.profile.weeklyRateKg ? `Meta ${state.profile.weeklyRateKg} kg/sem` : 'Sin ritmo definido'}</div>
           </div>
         </div>
 
@@ -2223,11 +2160,11 @@
             </div>
             <div class="w-full overflow-x-auto">${renderWeightChart()}</div>
             <div class="divide-y divide-[var(--border)] text-xs tabular pt-1">
-              ${[...state.weightLogs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0, 6).map(w => `
+              ${state.weightLogs.length ? [...state.weightLogs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0, 6).map(w => `
                 <div class="py-2 flex justify-between items-center">
                   <span>${esc(w.date)}</span>
                   <span class="font-semibold">${w.kg} kg</span>
-                </div>`).join("")}
+                </div>`).join("") : `<p class="text-[var(--muted-foreground)] py-2 text-center">Todavía no registraste ningún peso.</p>`}
             </div>
           </section>` : ""}
 
@@ -2243,10 +2180,10 @@
                     <option value="female" ${state.profile.sex==='female'?'selected':''}>Femenino</option>
                   </select>
                 </label>
-                <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Altura (cm)</span><input id="navy-height" type="number" class="input-base text-xs" value="${state.profile.heightCm}"/></label>
-                <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Cuello (cm)</span><input id="navy-neck" type="number" step="0.5" class="input-base text-xs" value="38"/></label>
-                <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Cintura (cm)</span><input id="navy-waist" type="number" step="0.5" class="input-base text-xs" value="${lastM ? lastM.waist : 85}"/></label>
-                <label class="space-y-1 col-span-2"><span class="text-[var(--muted-foreground)]">Cadera (cm, solo mujeres)</span><input id="navy-hip" type="number" step="0.5" class="input-base text-xs" value="${lastM ? lastM.hip : 96}"/></label>
+                <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Altura (cm)</span><input id="navy-height" type="number" class="input-base text-xs" value="${state.profile.heightCm ?? ''}" placeholder="Ej: 170"/></label>
+                <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Cuello (cm)</span><input id="navy-neck" type="number" step="0.5" class="input-base text-xs" placeholder="Ej: 38"/></label>
+                <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Cintura (cm)</span><input id="navy-waist" type="number" step="0.5" class="input-base text-xs" value="${lastM ? lastM.waist : ''}" placeholder="Ej: 82"/></label>
+                <label class="space-y-1 col-span-2"><span class="text-[var(--muted-foreground)]">Cadera (cm, solo mujeres)</span><input id="navy-hip" type="number" step="0.5" class="input-base text-xs" value="${lastM ? lastM.hip : ''}" placeholder="Ej: 96"/></label>
               </div>
               <button onclick="App.calcAndSaveNavyBF()" class="btn-primary w-full py-2 text-xs">Calcular y guardar % de grasa</button>
             </section>
@@ -2256,11 +2193,11 @@
                 <button onclick="App.openLogBFModal()" class="btn-ghost px-2.5 py-1 text-xs">+ Manual</button>
               </div>
               <div class="divide-y divide-[var(--border)] text-xs tabular">
-                ${[...state.bodyFatLogs].reverse().map(b => `
+                ${state.bodyFatLogs.length ? [...state.bodyFatLogs].reverse().map(b => `
                   <div class="py-2 flex justify-between">
                     <span>${esc(b.date)} · <span class="text-[var(--muted-foreground)]">${esc(b.source)}</span></span>
                     <strong>${b.pct}%</strong>
-                  </div>`).join("")}
+                  </div>`).join("") : `<p class="text-[var(--muted-foreground)] py-4 text-center">Sin registros de grasa corporal todavía.</p>`}
               </div>
             </section>
           </div>` : ""}
@@ -2272,16 +2209,17 @@
               <button onclick="App.openLogMeasureModal()" class="btn-primary px-3 py-1.5 text-xs flex items-center gap-1">${ICONS.plus} Registrar</button>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-xs tabular min-w-[380px]">
-                <thead class="text-[var(--muted-foreground)] border-b border-[var(--border)]">
-                  <tr><th class="text-left py-2">Fecha</th><th class="text-right py-2">Cintura</th><th class="text-right py-2">Cadera</th><th class="text-right py-2">Pecho</th><th class="text-right py-2">Brazo</th><th class="text-right py-2">Muslo</th></tr>
-                </thead>
-                <tbody class="divide-y divide-[var(--border)]">
-                  ${[...state.measurements].reverse().map(m => `
-                    <tr><td class="py-2">${esc(m.date)}</td><td class="text-right">${m.waist}</td><td class="text-right">${m.hip}</td><td class="text-right">${m.chest}</td><td class="text-right">${m.arm}</td><td class="text-right">${m.thigh}</td></tr>
-                  `).join("")}
-                </tbody>
-              </table>
+              ${state.measurements.length ? `
+                <table class="w-full text-xs tabular min-w-[380px]">
+                  <thead class="text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                    <tr><th class="text-left py-2">Fecha</th><th class="text-right py-2">Cintura</th><th class="text-right py-2">Cadera</th><th class="text-right py-2">Pecho</th><th class="text-right py-2">Brazo</th><th class="text-right py-2">Muslo</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)]">
+                    ${[...state.measurements].reverse().map(m => `
+                      <tr><td class="py-2">${esc(m.date)}</td><td class="text-right">${m.waist}</td><td class="text-right">${m.hip}</td><td class="text-right">${m.chest}</td><td class="text-right">${m.arm}</td><td class="text-right">${m.thigh}</td></tr>
+                    `).join("")}
+                  </tbody>
+                </table>` : `<p class="text-xs text-[var(--muted-foreground)] py-4 text-center">Sin medidas registradas todavía.</p>`}
             </div>
           </section>` : ""}
 
@@ -2564,7 +2502,7 @@
               <div class="font-bold tabular text-sm mt-0.5">${round0(tot.kcal)} / ${range.target} kcal</div>
             </button>
             <button onclick="App.openProfileModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]">
-              ${ICONS.user} <span class="truncate font-medium">${esc(state.profile.name)} · Metas y Perfil</span>
+              ${ICONS.user} <span class="truncate font-medium">${state.profile.name ? esc(state.profile.name) : "Mi perfil"} · Metas y Perfil</span>
             </button>
           </div>
         </aside>
@@ -2675,7 +2613,7 @@
           <details class="card-subtle p-3">
             <summary class="text-xs font-medium cursor-pointer text-[var(--muted-foreground)]">¿Querés una sugerencia orientativa? Calculadora TDEE</summary>
             <div class="pt-3 space-y-2 text-xs">
-              <p class="text-[var(--muted-foreground)]">Según tu perfil (${currentWeight()} kg, ${p.heightCm} cm, ${p.age} años, ${p.activity}):</p>
+              <p class="text-[var(--muted-foreground)]">${currentWeight() ? `Según tu perfil (${currentWeight()} kg${p.heightCm ? `, ${p.heightCm} cm` : ""}${p.age ? `, ${p.age} años` : ""}, ${p.activity}):` : "Estimación orientativa (registrá tu peso y altura en Progreso/Perfil para mayor precisión):"}</p>
               <div class="grid grid-cols-3 gap-2 tabular text-center">
                 <div class="p-2 rounded-lg bg-[var(--card)]"><div class="text-[var(--muted-foreground)]">TMB</div><strong>${calc.bmr}</strong></div>
                 <div class="p-2 rounded-lg bg-[var(--card)]"><div class="text-[var(--muted-foreground)]">Mantener</div><strong>${calc.tdee}</strong></div>
@@ -2790,16 +2728,16 @@
       openModal("Perfil, preferencias y recordatorios", `
         <div class="space-y-4 text-xs">
           <div class="grid grid-cols-2 gap-2.5">
-            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Nombre</span><input id="pr-name" class="input-base text-xs" value="${esc(p.name)}"/></label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Nombre</span><input id="pr-name" class="input-base text-xs" value="${esc(p.name || '')}" placeholder="Tu nombre"/></label>
             <label class="space-y-1"><span class="text-[var(--muted-foreground)]">País / Base DB</span>
               <select id="pr-region" class="input-base text-xs">
                 ${["Argentina","Uruguay","Chile","México","España","Colombia","Perú"].map(r => `<option ${p.region===r?'selected':''}>${r}</option>`).join("")}
               </select>
             </label>
             <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Meta de agua (ml)</span><input id="pr-water" type="number" step="100" class="input-base text-xs tabular" value="${p.waterGoalMl}"/></label>
-            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Peso objetivo (kg)</span><input id="pr-gw" type="number" step="0.1" class="input-base text-xs tabular" value="${p.goalWeightKg}"/></label>
-            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Ritmo (kg/sem)</span><input id="pr-rate" type="number" step="0.1" class="input-base text-xs tabular" value="${p.weeklyRateKg}"/></label>
-            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Altura (cm)</span><input id="pr-height" type="number" class="input-base text-xs tabular" value="${p.heightCm}"/></label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Peso objetivo (kg)</span><input id="pr-gw" type="number" step="0.1" class="input-base text-xs tabular" value="${p.goalWeightKg ?? ''}" placeholder="Ej: 70"/></label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Ritmo (kg/sem)</span><input id="pr-rate" type="number" step="0.1" class="input-base text-xs tabular" value="${p.weeklyRateKg ?? ''}" placeholder="Ej: -0.5"/></label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Altura (cm)</span><input id="pr-height" type="number" class="input-base text-xs tabular" value="${p.heightCm ?? ''}" placeholder="Ej: 170"/></label>
             <label class="space-y-1 col-span-2"><span class="text-[var(--muted-foreground)]">Peso por defecto al cargar carnes, arroz, fideos, etc.</span>
               <select id="pr-default-prep" class="input-base text-xs">
                 <option value="cooked" ${(p.defaultPrep||'cooked')==='cooked'?'selected':''}>Cocido (peso en el plato)</option>
@@ -2815,14 +2753,14 @@
 
           <div class="pt-3 border-t border-[var(--border)] space-y-2">
             <div class="font-semibold flex items-center gap-1.5">${ICONS.bell} Recordatorios</div>
-            ${p.reminders.map(r => `
+            ${p.reminders.length ? p.reminders.map(r => `
               <div class="flex items-center justify-between gap-2 py-1">
                 <span>${esc(r.label)}</span>
                 <div class="flex items-center gap-2">
                   <input type="time" value="${esc(r.time)}" onchange="App.updateReminderTime('${r.id}', this.value)" class="input-base !w-auto !py-1 !text-xs tabular"/>
                   <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="App.toggleReminder('${r.id}', this.checked)" class="accent-[#FFC300]"/>
                 </div>
-              </div>`).join("")}
+              </div>`).join("") : `<p class="text-[var(--muted-foreground)]">Sin recordatorios configurados.</p>`}
           </div>
 
           <div class="pt-3 border-t border-[var(--border)] flex flex-wrap gap-2">
@@ -2831,7 +2769,7 @@
               Importar JSON
               <input type="file" accept=".json,application/json" class="hidden" onchange="App.importJSONBackup(this)"/>
             </label>
-            <button onclick="App.resetDemoData()" class="btn-ghost px-3 py-1.5 text-xs text-red-500">Restaurar datos demo</button>
+            <button onclick="App.resetAllData()" class="btn-ghost px-3 py-1.5 text-xs text-red-500">Reiniciar todo (desde cero)</button>
           </div>
         </div>
       `);
@@ -3181,64 +3119,6 @@
         saveState(); render();
       },
 
-      // Exercise & Sync
-      toggleExerciseBonus(val) { state.profile.includeExerciseInBalance = val; saveState(); render(); },
-      openAddExerciseModal() {
-        openModal("Registrar actividad física", `
-          <div class="space-y-3 text-xs">
-            <input id="ex-name" class="input-base text-xs" placeholder="Ej: Gimnasio, correr 5 km, fútbol 5"/>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="space-y-1"><span>Duración (min)</span><input id="ex-mins" type="number" value="45" class="input-base tabular text-xs"/></label>
-              <label class="space-y-1"><span>Calorías quemadas</span><input id="ex-kcal" type="number" value="280" class="input-base tabular text-xs"/></label>
-            </div>
-            <button onclick="App.saveExercise()" class="btn-primary w-full py-2 text-xs">Guardar actividad</button>
-          </div>
-        `);
-      },
-      saveExercise() {
-        const name = (document.getElementById("ex-name").value || "Entrenamiento").trim();
-        const mins = Math.max(5, round0(document.getElementById("ex-mins").value));
-        const kcal = Math.max(10, round0(document.getElementById("ex-kcal").value));
-        ensureDay(state.selectedDate).exercises.push({ id: uid("ex"), name, mins, kcal, source: "Manual" });
-        saveState(); closeModal(); render();
-        toast(`+${kcal} kcal de actividad cargadas`, "ok");
-      },
-      removeExercise(id) {
-        const d = ensureDay(state.selectedDate);
-        d.exercises = (d.exercises || []).filter(e => e.id !== id);
-        saveState(); render();
-      },
-      openSyncAppsModal() {
-        const apps = [
-          ["appleHealth", "Apple Health (iOS)"],
-          ["healthConnect", "Health Connect (Android)"],
-          ["garmin", "Garmin Connect"],
-          ["fitbit", "Fitbit"],
-          ["strava", "Strava"]
-        ];
-        openModal("Sincronizar apps de salud", `
-          <div class="space-y-3 text-xs">
-            <p class="text-[var(--muted-foreground)]">Simulación local de conexión para importar pasos y entrenamientos a tu balance diario.</p>
-            <div class="divide-y divide-[var(--border)]">
-              ${apps.map(([k, l]) => `
-                <label class="flex items-center justify-between py-2.5 cursor-pointer">
-                  <span class="font-medium">${l}</span>
-                  <input type="checkbox" ${state.connectedApps[k] ? 'checked' : ''} onchange="App.toggleAppConn('${k}', this.checked)" class="accent-[#16a34a]"/>
-                </label>`).join("")}
-            </div>
-            <button onclick="App.simulateHealthImport()" class="btn-primary w-full py-2 text-xs">Importar actividad del día</button>
-          </div>
-        `);
-      },
-      toggleAppConn(k, v) { state.connectedApps[k] = v; saveState(); },
-      simulateHealthImport() {
-        const active = Object.entries(state.connectedApps).filter(([,v]) => v).map(([k]) => k);
-        if (!active.length) { toast("Activá al menos una app primero", "warn"); return; }
-        ensureDay(state.selectedDate).exercises.push({ id: uid("ex"), name: "Pasos y NEAT importados (8.200 pasos)", kcal: 245, mins: 52, source: active[0] });
-        saveState(); closeModal(); render();
-        toast("Actividad sincronizada (+245 kcal)", "ok");
-      },
-
       // Meds & Supplements
       toggleMed(medId, tm) {
         const d = ensureDay(state.selectedDate);
@@ -3254,7 +3134,7 @@
         openModal("Medicamentos y Suplementos", `
           <div class="space-y-3 text-xs">
             <div class="space-y-1.5">
-              ${state.meds.map(m => {
+              ${state.meds.length ? state.meds.map(m => {
                 const daysOk = last7.filter(d => (state.logsByDate[d]?.medsTaken?.[m.id] || []).length > 0).length;
                 return `
                   <div class="p-2.5 rounded-xl border border-[var(--border)] space-y-2">
@@ -3269,7 +3149,7 @@
                       }).join("")}
                     </div>
                   </div>`;
-              }).join("")}
+              }).join("") : `<p class="text-[var(--muted-foreground)] py-2 text-center">No tenés suplementos ni medicamentos cargados todavía.</p>`}
             </div>
             <div class="pt-3 border-t border-[var(--border)] space-y-2">
               <div class="font-semibold">Agregar nuevo</div>
@@ -3523,10 +3403,11 @@
 
       // Progress
       openLogWeightModal() {
+        const cw = currentWeight();
         openModal("Registrar peso", `
           <div class="space-y-3 text-xs">
             <label class="block space-y-1"><span>Fecha</span><input id="lw-date" type="date" value="${state.selectedDate}" class="input-base"/></label>
-            <label class="block space-y-1"><span>Peso (kg)</span><input id="lw-kg" type="number" step="0.1" value="${currentWeight()}" class="input-base tabular text-base font-bold"/></label>
+            <label class="block space-y-1"><span>Peso (kg)</span><input id="lw-kg" type="number" step="0.1" value="${cw ?? ''}" placeholder="Ej: 70.5" class="input-base tabular text-base font-bold"/></label>
             <button onclick="App.saveWeight()" class="btn-primary w-full py-2 text-xs">Guardar peso</button>
           </div>
         `);
@@ -3543,10 +3424,14 @@
       },
       calcAndSaveNavyBF() {
         const sex = document.getElementById("navy-sex").value;
-        const h = Number(document.getElementById("navy-height").value) || 175;
-        const neck = Number(document.getElementById("navy-neck").value) || 38;
-        const waist = Number(document.getElementById("navy-waist").value) || 85;
-        const hip = Number(document.getElementById("navy-hip").value) || 96;
+        const h = Number(document.getElementById("navy-height").value);
+        const neck = Number(document.getElementById("navy-neck").value);
+        const waist = Number(document.getElementById("navy-waist").value);
+        const hip = Number(document.getElementById("navy-hip").value);
+        if (!h || !neck || !waist || (sex === "female" && !hip)) {
+          toast("Completá altura, cuello y cintura" + (sex === "female" ? " y cadera" : ""), "warn");
+          return;
+        }
         let bf = 20;
         if (sex === "male") {
           bf = 495 / (1.0324 - 0.19077 * Math.log10(Math.max(1, waist - neck)) + 0.15456 * Math.log10(h)) - 450;
@@ -3561,26 +3446,28 @@
       openLogBFModal() {
         openModal("Registrar % de grasa manual", `
           <div class="space-y-3 text-xs">
-            <input id="bf-val" type="number" step="0.1" value="19.5" class="input-base tabular"/>
+            <input id="bf-val" type="number" step="0.1" placeholder="Ej: 19.5" class="input-base tabular"/>
             <button onclick="App.saveManualBF()" class="btn-primary w-full py-2 text-xs">Guardar</button>
           </div>
         `);
       },
       saveManualBF() {
-        const pct = clamp(round1(document.getElementById("bf-val")?.value || 19), 4, 60);
+        const raw = Number(document.getElementById("bf-val")?.value);
+        if (!raw) { toast("Ingresá un porcentaje válido", "warn"); return; }
+        const pct = clamp(round1(raw), 4, 60);
         state.bodyFatLogs.push({ date: localDateStr(), pct, source: "Manual" });
         saveState(); closeModal(); render();
         toast(`Grasa corporal registrada: ${pct}%`, "ok");
       },
       openLogMeasureModal() {
-        const lm = state.measurements[state.measurements.length - 1] || { waist:85, hip:97, chest:100, arm:34, thigh:56 };
+        const lm = state.measurements[state.measurements.length - 1] || {};
         openModal("Registrar medidas corporales (cm)", `
           <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <label class="space-y-1"><span>Cintura</span><input id="mm-waist" type="number" step="0.5" value="${lm.waist}" class="input-base tabular"/></label>
-            <label class="space-y-1"><span>Cadera</span><input id="mm-hip" type="number" step="0.5" value="${lm.hip}" class="input-base tabular"/></label>
-            <label class="space-y-1"><span>Pecho</span><input id="mm-chest" type="number" step="0.5" value="${lm.chest}" class="input-base tabular"/></label>
-            <label class="space-y-1"><span>Brazo</span><input id="mm-arm" type="number" step="0.5" value="${lm.arm}" class="input-base tabular"/></label>
-            <label class="space-y-1 col-span-2"><span>Muslo</span><input id="mm-thigh" type="number" step="0.5" value="${lm.thigh}" class="input-base tabular"/></label>
+            <label class="space-y-1"><span>Cintura</span><input id="mm-waist" type="number" step="0.5" value="${lm.waist ?? ''}" placeholder="Ej: 82" class="input-base tabular"/></label>
+            <label class="space-y-1"><span>Cadera</span><input id="mm-hip" type="number" step="0.5" value="${lm.hip ?? ''}" placeholder="Ej: 96" class="input-base tabular"/></label>
+            <label class="space-y-1"><span>Pecho</span><input id="mm-chest" type="number" step="0.5" value="${lm.chest ?? ''}" placeholder="Ej: 98" class="input-base tabular"/></label>
+            <label class="space-y-1"><span>Brazo</span><input id="mm-arm" type="number" step="0.5" value="${lm.arm ?? ''}" placeholder="Ej: 33" class="input-base tabular"/></label>
+            <label class="space-y-1 col-span-2"><span>Muslo</span><input id="mm-thigh" type="number" step="0.5" value="${lm.thigh ?? ''}" placeholder="Ej: 55" class="input-base tabular"/></label>
           </div>
           <button onclick="App.saveMeasures()" class="btn-primary w-full py-2 text-xs mt-3">Guardar medidas</button>
         `);
@@ -3626,7 +3513,7 @@
         const txt = (el?.value || "").trim();
         if (!txt) return;
         if (!state.teams.messages[id]) state.teams.messages[id] = [];
-        state.teams.messages[id].push({ id: uid("tm"), author: state.profile.name, text: txt, ts: "Ahora" });
+        state.teams.messages[id].push({ id: uid("tm"), author: state.profile.name || "Yo", text: txt, ts: "Ahora" });
         saveState(); render();
       },
       openCreateTeamModal() {
@@ -3673,13 +3560,20 @@
       // Profile, reminders & exports
       openProfileModal,
       saveProfile() {
-        state.profile.name = (document.getElementById("pr-name").value || "Usuario").trim();
+        const name = (document.getElementById("pr-name").value || "").trim();
+        const gwRaw = document.getElementById("pr-gw").value.trim();
+        const rateRaw = document.getElementById("pr-rate").value.trim();
+        const heightRaw = document.getElementById("pr-height").value.trim();
+        state.profile.name = name;
         state.profile.region = document.getElementById("pr-region").value;
-        state.profile.waterGoalMl = Math.max(500, round0(document.getElementById("pr-water").value));
-        state.profile.goalWeightKg = round1(document.getElementById("pr-gw").value);
-        state.profile.weeklyRateKg = round1(document.getElementById("pr-rate").value);
-        state.profile.heightCm = round0(document.getElementById("pr-height").value);
+        state.profile.waterGoalMl = Math.max(500, round0(document.getElementById("pr-water").value || 2000));
+        state.profile.goalWeightKg = gwRaw ? round1(gwRaw) : null;
+        state.profile.weeklyRateKg = rateRaw ? round1(rateRaw) : 0;
+        state.profile.heightCm = heightRaw ? round0(heightRaw) : null;
+        state.profile.defaultPrep = document.getElementById("pr-default-prep")?.value === "raw" ? "raw" : "cooked";
         state.profile.dynamicCalories = !!document.getElementById("pr-dyn").checked;
+        const me = state.syncMembers.find(m => m.id === "me");
+        if (me) me.name = name ? `${name} (Yo)` : "Yo";
         saveState(); closeModal(); render();
         toast("Perfil actualizado", "ok");
       },
@@ -3696,7 +3590,7 @@
       exportCSV(kind) {
         if (kind === "weight") {
           const rows = ["fecha,peso_kg", ...state.weightLogs.map(w => `${w.date},${w.kg}`)].join("\n");
-          downloadFile("fitia_peso.csv", rows, "text/csv;charset=utf-8");
+          downloadFile("nutri_peso.csv", rows, "text/csv;charset=utf-8");
         } else {
           const lines = ["fecha,comida,alimento,gramos,kcal,proteina_g,carbs_g,grasa_g,consumido"];
           Object.entries(state.logsByDate).sort().forEach(([d, obj]) => {
@@ -3709,12 +3603,12 @@
               });
             });
           });
-          downloadFile("fitia_comidas.csv", lines.join("\n"), "text/csv;charset=utf-8");
+          downloadFile("nutri_comidas.csv", lines.join("\n"), "text/csv;charset=utf-8");
         }
         toast("Archivo CSV exportado", "ok");
       },
       exportJSONBackup() {
-        downloadFile("fitia_respaldo.json", JSON.stringify(state, null, 2), "application/json");
+        downloadFile("nutri_respaldo.json", JSON.stringify(state, null, 2), "application/json");
         toast("Respaldo JSON descargado", "ok");
       },
       importJSONBackup(input) {
@@ -3732,10 +3626,11 @@
         };
         reader.readAsText(file);
       },
-      resetDemoData() {
+      resetAllData() {
+        if (!confirm("¿Seguro que querés borrar todos tus datos y empezar de cero?")) return;
         state = createDefaultState();
         saveState(); closeModal(); render();
-        toast("Datos iniciales restaurados", "ok");
+        toast("Aplicación reiniciada desde cero", "ok");
       }
     };
 
