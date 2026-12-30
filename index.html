@@ -435,7 +435,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 120;
       background: rgba(3, 5, 10, 0.78);
       backdrop-filter: blur(8px);
       display: none;
@@ -676,7 +676,7 @@
     </header>
 
     <!-- Notification / Reminder Toast Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[150] flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
 
     <!-- ===================================================================== -->
     <!-- TAB 1: OVERVIEW (MINIMALIST BENTO LIKE SCREENSHOT) -->
@@ -1699,40 +1699,83 @@
         }
       }
 
+      let lastCloudError = '';
+      let isSyncing = false;
+
       async function pushCloudState() {
         const base = getCloudUrl();
-        if (!base) return;
+        if (!base) return { ok: false, error: 'Sin URL configurada' };
         try {
-          await fetch(`${base}/todo_state.json`, {
+          const res = await fetch(`${base}/todo_state.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...state, _updatedAt: Date.now() })
           });
-        } catch {}
+          if (!res.ok) {
+            lastCloudError = `Error HTTP ${res.status}`;
+            if (res.status === 401 || res.status === 403) {
+              lastCloudError = `Permiso denegado (${res.status}) — revisá Reglas en Firebase`;
+            }
+            return { ok: false, error: lastCloudError };
+          }
+          lastCloudError = '';
+          return { ok: true };
+        } catch (err) {
+          lastCloudError = 'Sin conexión con Firebase';
+          return { ok: false, error: lastCloudError };
+        }
       }
 
       async function pullCloudState(silent = true) {
         const base = getCloudUrl();
-        if (!base) return false;
+        if (!base || isSyncing) return false;
+        isSyncing = true;
         try {
-          const res = await fetch(`${base}/todo_state.json`);
-          if (!res.ok) return false;
+          const res = await fetch(`${base}/todo_state.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) {
+            lastCloudError = `HTTP ${res.status}`;
+            if (!silent) toast(`Error nube (${res.status}) — revisá Reglas en Firebase`, 'orange');
+            isSyncing = false;
+            return false;
+          }
           const remote = await res.json();
-          if (remote && typeof remote === 'object' && remote.habits) {
-            state = { ...defaultState(), ...remote };
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-            renderAll();
-            if (!silent) toast('Datos sincronizados desde la nube', 'green');
+          if (remote && typeof remote === 'object' && Array.isArray(remote.habits)) {
+            const localUpdated = Number(state._updatedAt) || 0;
+            const remoteUpdated = Number(remote._updatedAt) || 0;
+            if (remoteUpdated !== localUpdated || !silent) {
+              state = { ...defaultState(), ...remote };
+              // Ensure arrays exist if Firebase stripped empty arrays
+              if (!Array.isArray(state.agendaItems)) state.agendaItems = [];
+              if (!Array.isArray(state.demos)) state.demos = [];
+              if (!Array.isArray(state.entrepreneurs)) state.entrepreneurs = [];
+              if (!Array.isArray(state.studyMaterials)) state.studyMaterials = [];
+              if (!state.gym) state.gym = defaultState().gym;
+              if (!Array.isArray(state.gym.logs)) state.gym.logs = [];
+              if (!state.finance) state.finance = defaultState().finance;
+              if (!Array.isArray(state.finance.fixedExpenses)) state.finance.fixedExpenses = [];
+              if (!Array.isArray(state.finance.manualSales)) state.finance.manualSales = [];
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+              renderAll();
+            }
+            lastCloudError = '';
+            if (!silent) toast('Datos sincronizados desde la nube ✓', 'green');
+            isSyncing = false;
             return true;
           } else if (remote === null) {
             await pushCloudState();
+            isSyncing = false;
             return true;
           }
-        } catch {}
+        } catch {
+          lastCloudError = 'Sin conexión con Firebase';
+          if (!silent) toast('No se pudo conectar con Firebase', 'orange');
+        }
+        isSyncing = false;
         return false;
       }
 
       function saveState() {
+        state._updatedAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
@@ -3440,11 +3483,12 @@
         return { start: `${pad(now.getHours())}:00`, end: `${pad((now.getHours() + 1) % 24)}:00` };
       }
 
-      function executeVoiceCommand(rawText) {
+      async function executeVoiceCommand(rawText) {
         const text = (rawText || '').trim();
         if (!text) return;
         const q = normalizeText(text);
         const resBox = document.getElementById('voiceResultBox');
+        await pullCloudState(true);
         const showRes = (msg, ok = true) => {
           if (!resBox) return;
           resBox.classList.remove('hidden');
@@ -3533,9 +3577,14 @@
         state.agendaItems.push({
           id: uid('ag'), date, start, end, title: cleanTitle, done: false, matchedLabel: match ? match.label : ''
         });
-        saveState();
+        state._updatedAt = Date.now();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         renderAll();
-        showRes(`📅 Agendado en el iPad (${fmtDateAR(date)} · ${start}):<br><strong>${escapeHtml(cleanTitle)}</strong>${match ? `<br><span class="text-sky-300">Vinculado con ${escapeHtml(match.label)}</span>` : ''}`, true);
+        const pushRes = await pushCloudState();
+        const syncNote = pushRes.ok
+          ? `<br><span class="text-emerald-300 font-semibold">☁️ Sincronizado con el iPad ✓</span>`
+          : `<br><span class="text-orange-300 font-semibold">⚠️ No se subió: ${escapeHtml(pushRes.error)}</span>`;
+        showRes(`📅 Agendado (${fmtDateAR(date)} · ${start}):<br><strong>${escapeHtml(cleanTitle)}</strong>${match ? `<br><span class="text-sky-300">Vinculado con ${escapeHtml(match.label)}</span>` : ''}${syncNote}`, pushRes.ok);
       }
 
       function initDeviceAndVoice() {
@@ -3641,7 +3690,11 @@
         // Auto-sync pull on load + every 15s when cloud URL is configured
         if (getCloudUrl()) {
           pullCloudState(true);
-          setInterval(() => pullCloudState(true), 15000);
+          setInterval(() => pullCloudState(true), 4000);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') pullCloudState(true);
+          });
+          window.addEventListener('focus', () => pullCloudState(true));
         }
       }
 
