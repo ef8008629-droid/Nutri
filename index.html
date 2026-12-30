@@ -640,8 +640,11 @@
           <label class="block text-xs text-slate-400 mb-1">URL de Firebase Realtime DB</label>
           <input id="cloudUrlInput" type="url" placeholder="https://tu-app-default-rtdb.firebaseio.com" class="input-dark w-full px-3.5 py-2.5 text-sm" />
         </div>
+        <div id="cloudDiagBox" class="neu-inset rounded-xl px-3 py-2.5 text-[11px] text-slate-300 leading-relaxed">
+          Estado: esperando verificación...
+        </div>
         <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" id="btnCloudClear" class="neu-btn px-3 py-2 rounded-xl text-xs text-orange-400">Desconectar</button>
+          <button type="button" id="btnCloudPullNow" class="neu-btn px-3 py-2 rounded-xl text-xs text-sky-400 font-semibold">Traer datos ahora</button>
           <button type="submit" class="btn-blue px-4 py-2 rounded-xl text-xs font-semibold">Guardar y sincronizar</button>
         </div>
       </form>
@@ -1739,21 +1742,38 @@
             return false;
           }
           const remote = await res.json();
-          if (remote && typeof remote === 'object' && Array.isArray(remote.habits)) {
-            const localUpdated = Number(state._updatedAt) || 0;
-            const remoteUpdated = Number(remote._updatedAt) || 0;
-            if (remoteUpdated !== localUpdated || !silent) {
+          const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+          if (remote && typeof remote === 'object' && (remote.habits || remote.agendaItems)) {
+            const remoteHash = JSON.stringify({
+              ag: toArr(remote.agendaItems),
+              hb: toArr(remote.habits),
+              dm: toArr(remote.demos),
+              en: toArr(remote.entrepreneurs),
+              gy: toArr(remote.gym?.logs),
+              ex: toArr(remote.finance?.fixedExpenses),
+              ms: toArr(remote.finance?.manualSales)
+            });
+            const localHash = JSON.stringify({
+              ag: toArr(state.agendaItems),
+              hb: toArr(state.habits),
+              dm: toArr(state.demos),
+              en: toArr(state.entrepreneurs),
+              gy: toArr(state.gym?.logs),
+              ex: toArr(state.finance?.fixedExpenses),
+              ms: toArr(state.finance?.manualSales)
+            });
+            if (remoteHash !== localHash || !silent) {
               state = { ...defaultState(), ...remote };
-              // Ensure arrays exist if Firebase stripped empty arrays
-              if (!Array.isArray(state.agendaItems)) state.agendaItems = [];
-              if (!Array.isArray(state.demos)) state.demos = [];
-              if (!Array.isArray(state.entrepreneurs)) state.entrepreneurs = [];
-              if (!Array.isArray(state.studyMaterials)) state.studyMaterials = [];
+              state.habits = toArr(state.habits).length ? toArr(state.habits) : defaultState().habits;
+              state.agendaItems = toArr(state.agendaItems);
+              state.demos = toArr(state.demos);
+              state.entrepreneurs = toArr(state.entrepreneurs);
+              state.studyMaterials = toArr(state.studyMaterials);
               if (!state.gym) state.gym = defaultState().gym;
-              if (!Array.isArray(state.gym.logs)) state.gym.logs = [];
+              state.gym.logs = toArr(state.gym.logs);
               if (!state.finance) state.finance = defaultState().finance;
-              if (!Array.isArray(state.finance.fixedExpenses)) state.finance.fixedExpenses = [];
-              if (!Array.isArray(state.finance.manualSales)) state.finance.manualSales = [];
+              state.finance.fixedExpenses = toArr(state.finance.fixedExpenses);
+              state.finance.manualSales = toArr(state.finance.manualSales);
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
               renderAll();
             }
@@ -3595,10 +3615,35 @@
         document.getElementById('btnSwitchModeFromPhone')?.addEventListener('click', () => applyDeviceMode(null));
         document.getElementById('btnSwitchModeFromIpad')?.addEventListener('click', () => applyDeviceMode(null));
 
+        async function refreshCloudDiag() {
+          const box = document.getElementById('cloudDiagBox');
+          if (!box) return;
+          const base = getCloudUrl();
+          box.textContent = 'Probando conexión con Firebase...';
+          try {
+            const res = await fetch(`${base}/todo_state.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) {
+              box.innerHTML = `<span class="text-orange-400 font-semibold">Error HTTP ${res.status}</span> — Revisá que las Reglas de Firebase permitan lectura/escritura.`;
+              return;
+            }
+            const data = await res.json();
+            const countAg = data && data.agendaItems ? (Array.isArray(data.agendaItems) ? data.agendaItems.length : Object.keys(data.agendaItems).length) : 0;
+            box.innerHTML = `<span class="text-emerald-400 font-semibold">Conectado ✓</span> · Actividades en nube: <strong>${countAg}</strong> · Locales: <strong>${(state.agendaItems || []).length}</strong>`;
+          } catch {
+            box.innerHTML = `<span class="text-orange-400 font-semibold">Sin conexión</span> — Verificá internet o la URL de Firebase.`;
+          }
+        }
+
         const openCloud = () => {
           document.getElementById('cloudUrlInput').value = getCloudUrl();
           openModal('modalCloudSync');
+          refreshCloudDiag();
         };
+
+        document.getElementById('btnCloudPullNow')?.addEventListener('click', async () => {
+          await pullCloudState(false);
+          refreshCloudDiag();
+        });
         document.getElementById('btnOpenCloudSyncModal')?.addEventListener('click', openCloud);
         document.getElementById('btnPhoneCloud')?.addEventListener('click', openCloud);
         document.getElementById('btnCloudIpad')?.addEventListener('click', openCloud);
@@ -3613,12 +3658,7 @@
           await pushCloudState();
           toast('Sincronización configurada ✓', 'green');
         });
-        document.getElementById('btnCloudClear')?.addEventListener('click', () => {
-          try { localStorage.removeItem(CLOUD_KEY); } catch {}
-          updateCloudStatusLabels();
-          closeModal('modalCloudSync');
-          toast('Sincronización desconectada', 'orange');
-        });
+
 
         // Voice Recognition (Web Speech API es-AR)
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
