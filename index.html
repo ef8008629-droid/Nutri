@@ -2,7 +2,7 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -57,6 +57,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html {
@@ -104,8 +105,9 @@
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
-      max-width: calc(100vw - 20px);
+      max-width: calc(100vw - 16px);
       overflow-x: auto;
+      scrollbar-width: none;
     }
 
     .dock-tab {
@@ -351,10 +353,73 @@
       border-radius: 0.85rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    .input-dark {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
     .input-dark:focus {
       outline: none;
       border-color: rgba(59, 130, 246, 0.65);
       box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.7), 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+    input[type="date"],
+    input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      line-height: 1.4;
+      color-scheme: dark;
+      box-sizing: border-box;
+    }
+    input[type="date"]::-webkit-date-and-time-value,
+    input[type="time"]::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+      min-height: 1.4em;
+    }
+    .habit-time-input {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      width: auto !important;
+      min-width: 108px !important;
+      min-height: 34px !important;
+      height: 34px !important;
+      padding: 0 10px !important;
+      line-height: 34px !important;
+    }
+    .habit-time-input::-webkit-date-and-time-value {
+      text-align: center !important;
+      width: 100%;
+      margin: 0 auto !important;
+      line-height: 1 !important;
+    }
+    .nav-date-input {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      width: auto !important;
+      min-width: 148px !important;
+      max-width: 185px !important;
+      min-height: 38px !important;
+      height: 38px !important;
+      padding: 0 12px !important;
+    }
+    .nav-date-input::-webkit-date-and-time-value {
+      text-align: center !important;
+      width: 100%;
+      margin: 0 auto !important;
+    }
+    /* Ensure grid/flex items never force horizontal overflow on iOS/iPadOS */
+    .grid > *, .flex > * {
+      min-width: 0;
     }
 
     /* Scrollbar */
@@ -549,7 +614,7 @@
         <p class="text-xs sm:text-sm text-slate-400">Elegí el modo para adaptar la pantalla a este dispositivo.</p>
       </div>
 
-      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-5">
         <button id="btnSelectIpad" class="mini-card p-6 flex flex-col items-center gap-3 hover:border-blue-500/45 transition-all active:scale-95">
           <div class="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/35 text-sky-400 flex items-center justify-center">
             <i data-lucide="tablet" class="w-6 h-6"></i>
@@ -566,7 +631,7 @@
           </div>
           <div>
             <p class="text-base font-bold text-white">Celular</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Solo micrófono rápido</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Modo rápido</p>
           </div>
         </button>
       </div>
@@ -596,8 +661,7 @@
 
       <div class="flex flex-col items-center text-center gap-6 my-auto w-full">
         <div>
-          <p id="voiceStatusLabel" class="text-sm font-medium text-slate-300">Tocá el micrófono y hablá</p>
-          <p class="text-xs text-slate-500 mt-1">Ej: “Agendá ordenar mi pieza mañana a las 10”</p>
+          <p id="voiceStatusLabel" class="text-sm font-medium text-slate-300 min-h-[20px]"></p>
         </div>
 
         <button id="btnVoiceMic" class="voice-mic-btn text-white" aria-label="Hablar">
@@ -623,7 +687,7 @@
 
   <!-- CLOUD SYNC MODAL (Firebase Realtime DB URL) -->
   <div id="modalCloudSync" class="modal-backdrop">
-    <div class="glass-card w-full max-w-md p-6">
+    <div class="glass-card w-full max-w-md p-6 sm:p-7">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="cloud" class="w-5 h-5 text-sky-400"></i> Sincronización Celular ↔ iPad
@@ -635,7 +699,7 @@
       <p class="text-xs text-slate-400 leading-relaxed mb-3">
         Pegá la URL de tu <strong>Firebase Realtime Database</strong> gratuita para que todo lo que dictes desde el celular impacte automáticamente en el iPad.
       </p>
-      <form id="cloudSyncForm" class="space-y-3">
+      <form id="cloudSyncForm" class="space-y-4">
         <div>
           <label class="block text-xs text-slate-400 mb-1">URL de Firebase Realtime DB</label>
           <input id="cloudUrlInput" type="url" placeholder="https://tu-app-default-rtdb.firebaseio.com" class="input-dark w-full px-3.5 py-2.5 text-sm" />
@@ -737,7 +801,7 @@
             <button id="btnAgendaPrev" class="neu-btn p-2.5 rounded-xl text-slate-300 hover:text-white" title="Día anterior">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
-            <input id="agendaDateInput" type="date" class="input-dark px-3.5 py-2 text-sm font-bold text-center" />
+            <input id="agendaDateInput" type="date" class="input-dark nav-date-input text-sm font-bold" />
             <button id="btnAgendaNext" class="neu-btn p-2.5 rounded-xl text-slate-300 hover:text-white" title="Día siguiente">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
@@ -751,46 +815,42 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- Add Activity Form -->
-          <div class="lg:col-span-4 glass-card p-5">
+          <div class="lg:col-span-4 glass-card p-5 sm:p-6">
             <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
               <i data-lucide="calendar-plus" class="w-4 h-4 text-orange-400"></i> Agregar Actividad
             </h3>
-            <form id="agendaForm" class="space-y-3">
+            <form id="agendaForm" class="space-y-4">
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Actividad *</label>
                 <input id="agendaTitle" type="text" required placeholder="Ej: Hablar con clientes de 0-30" class="input-dark w-full px-3.5 py-2.5 text-sm" />
                 <p id="agendaMatchPreview" class="text-[11px] text-sky-400 mt-1.5 min-h-[16px]"></p>
               </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs text-slate-400 mb-1">Hora inicio *</label>
-                  <input id="agendaStart" type="time" required value="09:00" class="input-dark w-full px-3 py-2 text-sm font-mono" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="min-w-0">
+                  <label class="block text-xs text-slate-400 mb-1.5">Hora inicio *</label>
+                  <input id="agendaStart" type="time" required value="09:00" class="input-dark w-full px-3.5 py-2.5 text-sm font-mono" />
                 </div>
-                <div>
-                  <label class="block text-xs text-slate-400 mb-1">Hora fin</label>
-                  <input id="agendaEnd" type="time" value="09:30" class="input-dark w-full px-3 py-2 text-sm font-mono" />
+                <div class="min-w-0">
+                  <label class="block text-xs text-slate-400 mb-1.5">Hora fin</label>
+                  <input id="agendaEnd" type="time" value="09:30" class="input-dark w-full px-3.5 py-2.5 text-sm font-mono" />
                 </div>
               </div>
               <button type="submit" class="w-full btn-orange py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5">
                 <i data-lucide="plus" class="w-4 h-4"></i> Agendar en este día
               </button>
             </form>
-            <div class="mt-4 pt-3 border-t border-white/5 text-[11px] text-slate-400 space-y-1">
-              <p class="font-semibold text-slate-300">Auto-detección inteligente:</p>
-              <p>• Si escribís <span class="text-sky-300">clientes / 0-30</span>, <span class="text-sky-300">pieza</span>, <span class="text-sky-300">almuerzo/cena Fitia</span> o <span class="text-sky-300">caminar</span>, al marcarla hecha se tilda automático en <strong>Hábitos</strong>.</p>
-              <p>• Si mencionás una <span class="text-orange-300">demo / presentación</span>, te la vincula con <strong>Negocio</strong>.</p>
-            </div>
+
           </div>
 
           <!-- Single-Day Calendar Timeline -->
-          <div class="lg:col-span-8 glass-card p-5">
+          <div class="lg:col-span-8 glass-card p-5 sm:p-6">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-white flex items-center gap-2">
                 <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i> Línea de Tiempo del Día
               </h3>
               <span class="text-[11px] text-slate-400">Tocá el check para marcar hecha</span>
             </div>
-            <div id="agendaTimeline" class="space-y-2.5 pb-2"></div>
+            <div id="agendaTimeline" class="space-y-3.5 pb-4"></div>
           </div>
         </div>
       </div>
@@ -801,25 +861,37 @@
     <!-- ===================================================================== -->
     <section id="tab-habits" class="tab-view">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Reminder Banner & Summary -->
-        <div class="lg:col-span-12 glass-card glass-card-orange p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-6 h-6 text-orange-400"></i> Rutina & Recordatorios Diarios
-            </h2>
-            <p class="text-sm text-slate-400 mt-1">Marcá tus hábitos clave del día y ajustá tus horarios de recordatorio.</p>
-          </div>
-          <div class="flex items-center gap-3 flex-wrap">
-            <div class="neu-inset px-4 py-2.5 rounded-2xl text-center">
-              <p class="text-[10px] uppercase tracking-wider text-slate-400">Completados</p>
-              <p id="habitSummaryRatio" class="text-lg font-extrabold text-orange-400">0 / 4</p>
+        <!-- Reminder Banner & Summary + Day Selector -->
+        <div class="lg:col-span-12 glass-card glass-card-orange p-5 sm:p-6 flex flex-col gap-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-6 h-6 text-orange-400"></i> Rutina & Recordatorios
+              </h2>
+              <p id="habitDayLabel" class="text-xs sm:text-sm text-sky-300 mt-1 capitalize font-medium">Hoy</p>
             </div>
-            <button id="btnAddHabit" class="btn-orange px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo hábito
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <div class="neu-inset px-4 py-2 rounded-2xl text-center">
+                <p class="text-[10px] uppercase tracking-wider text-slate-400">Completados</p>
+                <p id="habitSummaryRatio" class="text-base sm:text-lg font-extrabold text-orange-400">0 / 4</p>
+              </div>
+              <button id="btnAddHabit" class="btn-orange px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo hábito
+              </button>
+              <button id="btnResetTodayHabits" class="neu-btn px-3.5 py-2.5 rounded-xl text-xs text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reiniciar día
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap pt-3 border-t border-white/10">
+            <button id="btnHabitPrev" class="neu-btn p-2.5 rounded-xl text-slate-300 hover:text-white" title="Día anterior">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
-            <button id="btnResetTodayHabits" class="neu-btn px-3.5 py-2.5 rounded-xl text-xs text-slate-300 flex items-center gap-1.5">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reiniciar hoy
+            <input id="habitDateInput" type="date" class="input-dark nav-date-input text-sm font-bold" />
+            <button id="btnHabitNext" class="neu-btn p-2.5 rounded-xl text-slate-300 hover:text-white" title="Día siguiente">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
+            <button id="btnHabitToday" class="neu-btn px-3 py-2 rounded-xl text-xs font-semibold text-sky-400">Hoy</button>
           </div>
         </div>
 
@@ -829,7 +901,7 @@
         <!-- Timer for 1h Walk & Add Custom Habit -->
         <div class="lg:col-span-4 flex flex-col gap-5">
           <!-- Caminar 1h Timer -->
-          <div class="glass-card p-5">
+          <div class="glass-card p-5 sm:p-6">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-white flex items-center gap-2">
                 <i data-lucide="timer" class="w-4 h-4 text-sky-400"></i> Cronómetro Caminata 1h
@@ -913,7 +985,7 @@
       <!-- SUB-VIEW 3B: Ventas / Post-Demo -->
       <div id="biz-sales" class="biz-view hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-5">
             <div class="glass-card p-4">
               <p class="text-[11px] text-slate-400 uppercase">Demos Realizadas</p>
               <p id="salesStatDone" class="text-2xl font-extrabold text-white mt-1">0</p>
@@ -977,7 +1049,7 @@
       <div id="biz-study" class="biz-view hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- Add Study Material -->
-          <div class="lg:col-span-4 glass-card p-5">
+          <div class="lg:col-span-4 glass-card p-5 sm:p-6">
             <h3 class="text-base font-bold text-white flex items-center gap-2 mb-4">
               <i data-lucide="upload-cloud" class="w-5 h-5 text-orange-400"></i> Subir Material de Estudio
             </h3>
@@ -1033,7 +1105,7 @@
                 <p class="text-xs text-slate-400">Elegí el emprendedor y te abre automáticamente <span class="text-sky-400 font-medium">wa.me</span> con el material listo para enviar.</p>
               </div>
             </div>
-            <div id="studyList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div id="studyList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
           </div>
         </div>
       </div>
@@ -1096,7 +1168,7 @@
             </div>
 
             <!-- Strength Fields -->
-            <div id="gymStrengthFields" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div id="gymStrengthFields" class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Peso (kg)</label>
                 <input id="gymWeightLifted" type="number" min="0" max="500" step="0.5" value="40" placeholder="kg" class="input-dark w-full px-2.5 py-2.5 text-sm text-center font-bold text-orange-400" />
@@ -1138,14 +1210,14 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Fecha del entrenamiento</label>
-                <input id="gymDate" type="date" class="input-dark w-full px-3.5 py-2 text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="min-w-0">
+                <label class="block text-xs text-slate-400 mb-1.5">Fecha del entrenamiento</label>
+                <input id="gymDate" type="date" class="input-dark w-full px-3.5 py-2.5 text-sm" />
               </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Día / Rutina (opcional)</label>
-                <input id="gymSessionName" type="text" placeholder="Ej: Pecho y Tríceps" class="input-dark w-full px-3.5 py-2 text-sm" />
+              <div class="min-w-0">
+                <label class="block text-xs text-slate-400 mb-1.5">Día / Rutina (opcional)</label>
+                <input id="gymSessionName" type="text" placeholder="Ej: Pecho y Tríceps" class="input-dark w-full px-3.5 py-2.5 text-sm" />
               </div>
             </div>
 
@@ -1171,7 +1243,7 @@
 
         <!-- Gym Analytics & Log -->
         <div class="lg:col-span-7 flex flex-col gap-5">
-          <div class="grid grid-cols-3 gap-4">
+          <div class="grid grid-cols-3 gap-5">
             <div class="glass-card p-4">
               <p class="text-[11px] text-slate-400 uppercase">Hoy</p>
               <p id="gymStatToday" class="text-2xl font-extrabold text-orange-400 mt-1">0 kcal</p>
@@ -1186,14 +1258,14 @@
             </div>
           </div>
 
-          <div class="glass-card p-5">
+          <div class="glass-card p-5 sm:p-6">
             <h3 class="text-sm font-bold text-white mb-3">Calorías Quemadas — Últimos 7 Días</h3>
             <div class="relative h-56">
               <canvas id="gymWeekChart"></canvas>
             </div>
           </div>
 
-          <div class="glass-card p-5">
+          <div class="glass-card p-5 sm:p-6">
             <div class="flex items-center justify-between mb-3">
               <div>
                 <h3 class="text-sm font-bold text-white">Sesiones por Día & Comparativa</h3>
@@ -1214,7 +1286,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Profit / Deficit Hero Banner -->
         <div class="lg:col-span-8 glass-card glass-card-orange p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div>
               <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Estado Financiero Mensual</span>
               <div class="flex items-center gap-3 mt-2 flex-wrap">
@@ -1224,11 +1296,11 @@
               <p id="finFormulaText" class="text-xs sm:text-sm text-slate-400 mt-2">Ganancia de ventas aprobadas ($0) − Gastos fijos ($0)</p>
             </div>
             <div class="grid grid-cols-2 gap-3 shrink-0">
-              <div class="neu-inset rounded-2xl p-3.5 text-center min-w-[125px]">
+              <div class="neu-inset rounded-2xl p-3.5 text-center min-w-[110px]">
                 <p class="text-[10px] uppercase text-slate-400">Mi Ganancia</p>
                 <p id="finTotalProfitSales" class="text-lg font-bold text-sky-400 mt-1">$0</p>
               </div>
-              <div class="neu-inset rounded-2xl p-3.5 text-center min-w-[125px]">
+              <div class="neu-inset rounded-2xl p-3.5 text-center min-w-[110px]">
                 <p class="text-[10px] uppercase text-slate-400">Gastos Fijos</p>
                 <p id="finTotalExpenses" class="text-lg font-bold text-orange-400 mt-1">$0</p>
               </div>
@@ -1248,7 +1320,7 @@
         </div>
 
         <!-- Chart -->
-        <div class="lg:col-span-4 glass-card p-5">
+        <div class="lg:col-span-4 glass-card p-5 sm:p-6">
           <h3 class="text-sm font-bold text-white mb-2">Ganancias vs Gastos Fijos</h3>
           <div class="relative h-48">
             <canvas id="finCompareChart"></canvas>
@@ -1266,7 +1338,7 @@
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Venta manual
             </button>
           </div>
-          <div id="finApprovedSalesList" class="space-y-3"></div>
+          <div id="finApprovedSalesList" class="space-y-4"></div>
         </div>
 
         <!-- Fixed Expenses Manager -->
@@ -1275,14 +1347,14 @@
             <i data-lucide="calendar-clock" class="w-5 h-5 text-orange-400"></i> Gastos Fijos Mensuales
           </h3>
           <form id="expenseForm" class="grid grid-cols-12 gap-2.5 mb-4">
-            <input id="expName" type="text" required placeholder="Concepto (ej: Alquiler)" class="col-span-6 input-dark px-3 py-2 text-xs sm:text-sm" />
-            <input id="expAmount" type="number" min="0" step="100" required placeholder="Monto $" class="col-span-3 input-dark px-2.5 py-2 text-xs sm:text-sm" />
-            <input id="expDueDay" type="number" min="1" max="31" required placeholder="Día máx" title="Día máximo de pago por mes" class="col-span-3 input-dark px-2.5 py-2 text-xs sm:text-sm text-center" />
+            <input id="expName" type="text" required placeholder="Concepto (ej: Alquiler)" class="col-span-12 sm:col-span-6 input-dark px-3 py-2 text-xs sm:text-sm" />
+            <input id="expAmount" type="number" min="0" step="100" required placeholder="Monto $" class="col-span-6 sm:col-span-3 input-dark px-2.5 py-2 text-xs sm:text-sm" />
+            <input id="expDueDay" type="number" min="1" max="31" required placeholder="Día máx" title="Día máximo de pago por mes" class="col-span-6 sm:col-span-3 input-dark px-2.5 py-2 text-xs sm:text-sm text-center" />
             <button type="submit" class="col-span-12 btn-orange py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Agregar Gasto Fijo
             </button>
           </form>
-          <div id="fixedExpensesList" class="space-y-2.5 pb-2"></div>
+          <div id="fixedExpensesList" class="space-y-3.5 pb-4"></div>
         </div>
       </div>
     </section>
@@ -1306,7 +1378,7 @@
 
   <!-- Add / Edit Entrepreneur Modal -->
   <div id="modalEntrepreneur" class="modal-backdrop">
-    <div class="glass-card w-full max-w-md p-6">
+    <div class="glass-card w-full max-w-md p-6 sm:p-7">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modalEntTitle" class="text-lg font-bold text-white">Nuevo Emprendedor</h3>
         <button data-close-modal="modalEntrepreneur" class="neu-btn p-2 rounded-xl text-slate-400 hover:text-white">
@@ -1355,7 +1427,7 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="demoForm" class="space-y-3">
+      <form id="demoForm" class="space-y-4">
         <input type="hidden" id="demoEntId" />
         <input type="hidden" id="demoEditId" />
         <div>
@@ -1380,14 +1452,14 @@
           <label class="block text-xs text-slate-400 mb-1">Ocupaciones</label>
           <input id="demoOccupations" type="text" placeholder="Ej: Empleado público / Comerciante" class="input-dark w-full px-3.5 py-2 text-sm" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Fecha presentación *</label>
-            <input id="demoDate" type="date" required class="input-dark w-full px-3 py-2 text-sm" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="min-w-0">
+            <label class="block text-xs text-slate-400 mb-1.5">Fecha presentación *</label>
+            <input id="demoDate" type="date" required class="input-dark w-full px-3.5 py-2.5 text-sm" />
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Hora presentación *</label>
-            <input id="demoTime" type="time" required class="input-dark w-full px-3 py-2 text-sm" />
+          <div class="min-w-0">
+            <label class="block text-xs text-slate-400 mb-1.5">Hora presentación *</label>
+            <input id="demoTime" type="time" required class="input-dark w-full px-3.5 py-2.5 text-sm" />
           </div>
         </div>
         <div>
@@ -1410,7 +1482,7 @@
 
   <!-- Post-Demo Result Modal -->
   <div id="modalPostDemo" class="modal-backdrop">
-    <div class="glass-card w-full max-w-md p-6">
+    <div class="glass-card w-full max-w-md p-6 sm:p-7">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-bold text-white">Resultado Post-Demo</h3>
@@ -1514,14 +1586,14 @@
 
   <!-- Manual Sale Modal -->
   <div id="modalManualSale" class="modal-backdrop">
-    <div class="glass-card w-full max-w-md p-6">
+    <div class="glass-card w-full max-w-md p-6 sm:p-7">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-white">Agregar Venta Aprobada</h3>
         <button data-close-modal="modalManualSale" class="neu-btn p-2 rounded-xl text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="manualSaleForm" class="space-y-3">
+      <form id="manualSaleForm" class="space-y-4">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Cliente / Prospecto *</label>
           <input id="msClient" type="text" required placeholder="Ej: Juan Pérez" class="input-dark w-full px-3.5 py-2.5 text-sm" />
@@ -1554,6 +1626,7 @@
 
       const STORAGE_KEY = 'lifeos_emiliano_v1';
       const TODAY_STR = getTodayISO();
+      let selectedHabitDate = TODAY_STR;
 
       function getTodayISO() {
         const d = new Date();
@@ -2141,12 +2214,25 @@
       }
 
       /* ======================= HABITS LOGIC ======================= */
-      function isHabitDoneToday(h) {
+      function isHabitDoneOn(h, dateStr) {
         if (h.type === 'meals') {
-          const m = h.meals?.[TODAY_STR] || {};
+          const m = h.meals?.[dateStr] || {};
           return Boolean(m.lunch && m.dinner);
         }
-        return Boolean(h.history?.[TODAY_STR]);
+        return Boolean(h.history?.[dateStr]);
+      }
+
+      function isHabitDoneToday(h) {
+        return isHabitDoneOn(h, TODAY_STR);
+      }
+
+      function shiftHabitDate(days) {
+        const [y, m, d] = (selectedHabitDate || TODAY_STR).split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        const pad = n => String(n).padStart(2, '0');
+        selectedHabitDate = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+        renderHabits();
       }
 
       function getHabitStreak(h) {
@@ -2166,18 +2252,28 @@
       function renderHabits() {
         const grid = document.getElementById('habitsGrid');
         const remindersList = document.getElementById('remindersList');
-        const doneCount = state.habits.filter(isHabitDoneToday).length;
+        const selHDate = selectedHabitDate || TODAY_STR;
+        const hdInp = document.getElementById('habitDateInput');
+        if (hdInp) hdInp.value = selHDate;
+        const hdLbl = document.getElementById('habitDayLabel');
+        if (hdLbl) {
+          const [y, m, d] = selHDate.split('-').map(Number);
+          const dt = new Date(y, m - 1, d);
+          const pretty = dt.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          hdLbl.textContent = selHDate === TODAY_STR ? `Hoy · ${pretty}` : pretty;
+        }
+        const doneCount = state.habits.filter(h => isHabitDoneOn(h, selHDate)).length;
         const total = state.habits.length;
         document.getElementById('habitSummaryRatio').textContent = `${doneCount} / ${total}`;
 
         grid.innerHTML = state.habits.map(h => {
-          const done = isHabitDoneToday(h);
+          const done = isHabitDoneOn(h, selHDate);
           const streak = getHabitStreak(h);
-          const m = h.meals?.[TODAY_STR] || { lunch: false, dinner: false };
+          const m = h.meals?.[selHDate] || { lunch: false, dinner: false };
           return `
-            <div class="glass-card ${done ? 'border-orange-500/35' : ''} p-5 flex flex-col justify-between gap-4">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-start gap-3">
+            <div class="glass-card ${done ? 'border-orange-500/35' : ''} p-5 flex flex-col justify-between gap-5">
+              <div class="flex items-start justify-between gap-3 min-w-0">
+                <div class="flex items-start gap-3 min-w-0">
                   <div class="w-10 h-10 rounded-xl flex items-center justify-center ${done ? 'bg-orange-500/20 text-orange-400 border border-orange-500/35' : 'bg-blue-500/15 text-sky-400 border border-blue-500/25'} shrink-0">
                     <i data-lucide="${h.icon}" class="w-5 h-5"></i>
                   </div>
@@ -2209,7 +2305,7 @@
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/5 text-xs">
                 <div class="flex items-center gap-1.5 text-slate-400">
                   <i data-lucide="bell" class="w-3.5 h-3.5 text-orange-400"></i>
-                  <input type="time" data-habit-time="${h.id}" value="${h.reminderTime}" class="input-dark px-2 py-0.5 text-[11px] font-mono" />
+                  <input type="time" data-habit-time="${h.id}" value="${h.reminderTime}" class="input-dark habit-time-input text-xs font-mono font-semibold" />
                 </div>
                 <div class="flex items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 flex items-center gap-1">
@@ -2224,7 +2320,7 @@
         }).join('');
 
         remindersList.innerHTML = state.habits.map(h => {
-          const done = isHabitDoneToday(h);
+          const done = isHabitDoneOn(h, selHDate);
           return `
             <div class="neu-inset px-3 py-2.5 rounded-xl flex items-center justify-between gap-2">
               <div class="min-w-0">
@@ -2241,21 +2337,22 @@
             const h = state.habits.find(x => x.id === btn.dataset.toggleHabit);
             if (!h) return;
             h.history = h.history || {};
-            h.history[TODAY_STR] = !h.history[TODAY_STR];
+            h.history[selHDate] = !h.history[selHDate];
             saveState();
             renderAll();
-            if (h.history[TODAY_STR]) toast(`¡"${h.title}" completado!`, 'green');
+            if (h.history[selHDate]) toast(`¡"${h.title}" completado (${fmtDateAR(selHDate)})!`, 'green');
           });
         });
 
+        if (window.lucide) lucide.createIcons();
         grid.querySelectorAll('[data-toggle-meal]').forEach(btn => {
           btn.addEventListener('click', () => {
             const h = state.habits.find(x => x.id === btn.dataset.habitId);
             if (!h) return;
             const mealKey = btn.dataset.toggleMeal;
             h.meals = h.meals || {};
-            h.meals[TODAY_STR] = h.meals[TODAY_STR] || { lunch: false, dinner: false };
-            h.meals[TODAY_STR][mealKey] = !h.meals[TODAY_STR][mealKey];
+            h.meals[selHDate] = h.meals[selHDate] || { lunch: false, dinner: false };
+            h.meals[selHDate][mealKey] = !h.meals[selHDate][mealKey];
             saveState();
             renderAll();
           });
@@ -2320,6 +2417,14 @@
         if (r === 'Líder') return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/35">Líder</span>`;
         if (r === 'Coordinador') return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35">Coordinador</span>`;
         return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-white/10 text-slate-300">Emprendedor</span>`;
+      }
+
+      function cleanAccompanied(val) {
+        if (!val) return 'Solo/a';
+        return String(val)
+          .replace(/\s*\((Líder|Coordinador|Emprendedor)\)(\s*\(\1\))+/gi, ' ($1)')
+          .replace(/\s+/g, ' ')
+          .trim() || 'Solo/a';
       }
 
       function populateAccompaniedSelect(excludeEntId, selectedVal = 'Solo/a') {
@@ -2393,6 +2498,7 @@
             saveState();
             renderEntrepreneursList();
             renderSelectedEntrepreneurPanel();
+            if (window.lucide) lucide.createIcons();
           });
         });
       }
@@ -2454,7 +2560,7 @@
             </button>
           </div>
 
-          <div class="space-y-3">
+          <div class="space-y-4">
             ${demos.length === 0 ? `<div class="neu-inset rounded-2xl p-6 text-center text-xs text-slate-400">Todavía no hay presentaciones cargadas para ${escapeHtml(ent.name)}.</div>` :
               demos.map(d => `
                 <div class="neu-surface rounded-2xl p-4 border border-white/5 hover:border-blue-500/30 transition-all">
@@ -2478,12 +2584,12 @@
                       </button>
                     </div>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-300 mt-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-slate-300 mt-3">
                     <p><span class="text-slate-500">Personas en casa:</span> ${escapeHtml(d.people || 'A confirmar')}</p>
                     <p><span class="text-slate-500">¿Están todos?:</span> ${escapeHtml(d.allPresent || 'A confirmar')}</p>
                     <p><span class="text-slate-500">Ocupaciones:</span> ${escapeHtml(d.occupations || 'No informada')}</p>
                     <p><span class="text-slate-500">Ubicación:</span> ${escapeHtml(d.location || '-')}</p>
-                    <p><span class="text-slate-500">Acompañado por:</span> <span class="text-sky-300 font-medium">${escapeHtml(d.accompaniedBy || 'Solo/a')}</span></p>
+                    <p><span class="text-slate-500">Acompañado por:</span> <span class="text-sky-300 font-medium">${escapeHtml(cleanAccompanied(d.accompaniedBy))}</span></p>
                   </div>
                   ${d.status === 'vendida' ? `<p class="mt-2 text-xs text-emerald-400 font-semibold">Venta: ${fmtMoney(d.saleAmount)} · ${d.referrals || 0} referidos</p>` : ''}
                   ${d.status === 'no_vendida' && d.objection ? `<p class="mt-2 text-xs text-orange-300">Objeción: ${escapeHtml(d.objection)}</p>` : ''}
@@ -2514,6 +2620,7 @@
           populateAccompaniedSelect(ent.id, 'Solo/a');
           openModal('modalDemo');
         });
+        if (window.lucide) lucide.createIcons();
         panel.querySelectorAll('[data-edit-demo]').forEach(b => b.addEventListener('click', () => {
           const dm = state.demos.find(x => x.id === b.dataset.editDemo);
           if (!dm) return;
@@ -2526,7 +2633,7 @@
           document.getElementById('demoDate').value = dm.date || TODAY_STR;
           document.getElementById('demoTime').value = dm.time || '10:00';
           document.getElementById('demoLocation').value = dm.location || '';
-          populateAccompaniedSelect(dm.entId, dm.accompaniedBy || 'Solo/a');
+          populateAccompaniedSelect(dm.entId, cleanAccompanied(dm.accompaniedBy));
           openModal('modalDemo');
         }));
         panel.querySelectorAll('[data-post-demo]').forEach(b => b.addEventListener('click', () => openPostDemoModal(b.dataset.postDemo)));
@@ -2588,7 +2695,7 @@
           d.prospect,
           `${d.people || '-'}\nTodos: ${d.allPresent || '-'}`,
           d.occupations || '-',
-          `${d.location || '-'}\nAcomp.: ${d.accompaniedBy || 'Solo/a'}`,
+          `${d.location || '-'}\nAcomp.: ${cleanAccompanied(d.accompaniedBy)}`,
           d.status.toUpperCase(),
           d.status === 'vendida' ? `${fmtMoney(d.saleAmount)}\nRef: ${d.referrals || 0}` :
             d.status === 'no_vendida' ? `Obj: ${d.objection || '-'}` :
@@ -2727,7 +2834,7 @@
             <div class="pt-3 border-t border-white/5">
               <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">Enviar a:</label>
               <div class="flex items-center gap-2">
-                <select id="waSel_${m.id}" class="input-dark flex-1 px-2.5 py-2 text-xs">${entOptions}</select>
+                <select id="waSel_${m.id}" class="input-dark flex-1 min-w-0 px-2.5 py-2 text-xs">${entOptions}</select>
                 <button data-send-wa="${m.id}" class="btn-orange px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0">
                   <i data-lucide="send" class="w-3.5 h-3.5"></i> wa.me
                 </button>
@@ -3410,14 +3517,19 @@
             toast('Hábito creado ✓', 'green');
           });
         });
+        document.getElementById('btnHabitPrev')?.addEventListener('click', () => shiftHabitDate(-1));
+        document.getElementById('btnHabitNext')?.addEventListener('click', () => shiftHabitDate(1));
+        document.getElementById('btnHabitToday')?.addEventListener('click', () => { selectedHabitDate = TODAY_STR; renderHabits(); });
+        document.getElementById('habitDateInput')?.addEventListener('change', e => { selectedHabitDate = e.target.value || TODAY_STR; renderHabits(); });
         document.getElementById('btnResetTodayHabits').addEventListener('click', () => {
+          const dKey = selectedHabitDate || TODAY_STR;
           state.habits.forEach(h => {
-            if (h.type === 'meals' && h.meals) delete h.meals[TODAY_STR];
-            if (h.history) delete h.history[TODAY_STR];
+            if (h.type === 'meals' && h.meals) delete h.meals[dKey];
+            if (h.history) delete h.history[dKey];
           });
           saveState();
           renderAll();
-          toast('Hábitos del día reiniciados', 'blue');
+          toast(`Hábitos del ${fmtDateAR(dKey)} reiniciados`, 'blue');
         });
         document.getElementById('btnWalkStart').addEventListener('click', () => {
           if (walkInterval) clearInterval(walkInterval);
@@ -3490,7 +3602,7 @@
             date: document.getElementById('demoDate').value,
             time: document.getElementById('demoTime').value,
             location: document.getElementById('demoLocation').value.trim(),
-            accompaniedBy: document.getElementById('demoAccompaniedBy')?.value || 'Solo/a'
+            accompaniedBy: cleanAccompanied(document.getElementById('demoAccompaniedBy')?.value)
           };
           if (editId) {
             const target = state.demos.find(x => x.id === editId);
@@ -3920,7 +4032,7 @@
           recognition.onend = () => {
             listening = false;
             micBtn?.classList.remove('listening');
-            if (micStatus) micStatus.textContent = 'Tocá el micrófono y hablá';
+            if (micStatus) micStatus.textContent = '';
           };
         }
 
@@ -3960,6 +4072,18 @@
         }
       }
 
+      document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', e => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 280) {
+          const tag = (e.target && e.target.tagName) || '';
+          if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
       window.addEventListener('load', () => {
         initParallax();
         initEvents();
@@ -3981,8 +4105,8 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="uEditForm" class="space-y-3">
-        <div id="uEditFields" class="space-y-3"></div>
+      <form id="uEditForm" class="space-y-4">
+        <div id="uEditFields" class="space-y-4"></div>
         <div class="flex justify-end gap-2 pt-3">
           <button type="button" data-close-modal="modalUniversalEdit" class="neu-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">Cancelar</button>
           <button type="submit" class="btn-orange px-5 py-2 rounded-xl text-xs font-semibold">Guardar cambios</button>
