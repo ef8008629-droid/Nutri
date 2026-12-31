@@ -984,7 +984,7 @@
             <form id="studyForm" class="space-y-3.5">
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Título del material *</label>
-                <input type="text" id="studyTitle" required placeholder="Ej: Guión de Prospección Telefónica" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+                <input type="text" id="studyTitle" required placeholder="Título del material" class="input-dark w-full px-3.5 py-2.5 text-sm" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -1319,9 +1319,19 @@
           <label class="block text-xs text-slate-400 mb-1">Nombre completo *</label>
           <input id="entName" type="text" required placeholder="Ej: Lucas Gómez" class="input-dark w-full px-3.5 py-2.5 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Fecha de inicio *</label>
-          <input id="entStartDate" type="date" required class="input-dark w-full px-3.5 py-2.5 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Fecha de inicio *</label>
+            <input id="entStartDate" type="date" required class="input-dark w-full px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Rol en el equipo *</label>
+            <select id="entRole" class="input-dark w-full px-3 py-2.5 text-sm font-semibold">
+              <option value="Emprendedor">Emprendedor</option>
+              <option value="Coordinador">Coordinador</option>
+              <option value="Líder">Líder</option>
+            </select>
+          </div>
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Número de teléfono (WhatsApp)</label>
@@ -1383,6 +1393,12 @@
         <div>
           <label class="block text-xs text-slate-400 mb-1">Ubicación *</label>
           <input id="demoLocation" type="text" required placeholder="Dirección, barrio o departamento" class="input-dark w-full px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">¿Acompañado por?</label>
+          <select id="demoAccompaniedBy" class="input-dark w-full px-3.5 py-2.5 text-sm font-medium">
+            <option value="Solo/a">Solo/a (sin acompañante)</option>
+          </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="modalDemo" class="neu-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">Cancelar</button>
@@ -1580,12 +1596,7 @@
         return {
           selectedEntId: 'ent_ceci',
           agendaSelectedDate: TODAY_STR,
-          agendaItems: [
-            { id: 'ag_1', date: TODAY_STR, start: '09:00', end: '09:30', title: 'Ordenar la pieza', done: false, matchedLabel: 'Hábito: Ordenar la pieza' },
-            { id: 'ag_2', date: TODAY_STR, start: '11:00', end: '11:30', title: 'Hablar con clientes de 0-30', done: false, matchedLabel: 'Hábito: Hablar con los clientes' },
-            { id: 'ag_3', date: TODAY_STR, start: '13:30', end: '14:00', title: 'Registrar almuerzo en Fitia', done: false, matchedLabel: 'Hábito: Almuerzo Fitia' },
-            { id: 'ag_4', date: TODAY_STR, start: '19:00', end: '20:00', title: 'Caminar 1h', done: false, matchedLabel: 'Hábito: Caminar 1h' }
-          ],
+          agendaItems: [],
           habits: [
             { id: 'h_room', title: 'Ordenar la pieza', desc: 'Mantener el espacio limpio y despejado', reminderTime: '09:30', reminderText: 'Recordatorio: ordenar la pieza al arrancar el día', icon: 'home', type: 'simple', history: {} },
             { id: 'h_food', title: 'Comida (Fitia)', desc: 'Registrar almuerzo y cena en Fitia', reminderTime: '13:30', reminderText: 'Recordatorio: registrar almuerzo y cena en Fitia', icon: 'utensils', type: 'meals', meals: {}, history: {} },
@@ -1593,97 +1604,53 @@
             { id: 'h_walk', title: 'Caminar 1h', desc: 'Caminata diaria de 60 minutos', reminderTime: '19:00', reminderText: 'Recordatorio: caminar 1h', icon: 'footprints', type: 'simple', history: {} }
           ],
           entrepreneurs: [
-            { id: 'ent_emi', name: 'Emiliano Fuentes (Líder)', startDate: '2026-01-01', phone: '' },
-            { id: 'ent_ceci', name: 'Ceci', startDate: '2026-12-16', phone: '' },
-            { id: 'ent_paula', name: 'Paula', startDate: '2026-12-11', phone: '' },
-            { id: 'ent_dayana', name: 'Dayana', startDate: '2026-12-11', phone: '' }
+            { id: 'ent_emi', name: 'Emiliano Fuentes', startDate: '2026-01-01', phone: '', role: 'Líder' },
+            { id: 'ent_ceci', name: 'Ceci', startDate: '2026-12-16', phone: '', role: 'Emprendedor' },
+            { id: 'ent_paula', name: 'Paula', startDate: '2026-12-11', phone: '', role: 'Emprendedor' },
+            { id: 'ent_dayana', name: 'Dayana', startDate: '2026-12-11', phone: '', role: 'Emprendedor' }
           ],
-          demos: [
-            {
-              id: 'demo_1', entId: 'ent_emi', prospect: 'Agustín Mercado', people: '3 personas', allPresent: 'Sí',
-              occupations: 'Ambos trabajan', date: '2026-12-22', time: '21:00',
-              location: '25 de Mayo 560 Oeste, Chimbas', status: 'no_vendida',
-              saleAmount: 0, myProfit: 0, approved: false, referrals: 0,
-              objection: 'Sin venta en la presentación', reschedDate: '', reschedTime: '', reschedReason: ''
-            },
-            {
-              id: 'demo_2', entId: 'ent_ceci', prospect: 'Vivians Guzmán', people: 'A confirmar', allPresent: 'A confirmar',
-              occupations: 'Empresita de cuidados de enfermos', date: '2026-12-23', time: '10:00',
-              location: 'Barrio Luz y Fza 3, Mzna C, Monoblock 6, Dpto D, 1er piso', status: 'vendida',
-              saleAmount: 2100000, myProfit: 420000, approved: true, referrals: 10,
-              objection: '', reschedDate: '', reschedTime: '', reschedReason: ''
-            },
-            {
-              id: 'demo_3', entId: 'ent_emi', prospect: 'Patricia', people: '2 personas', allPresent: 'Sí',
-              occupations: 'Trabajan los dos', date: '2026-12-23', time: '11:00',
-              location: 'Adán Quiroga 213 Norte, Capital', status: 'pendiente',
-              saleAmount: 0, myProfit: 0, approved: false, referrals: 0,
-              objection: '', reschedDate: '', reschedTime: '', reschedReason: ''
-            },
-            {
-              id: 'demo_4', entId: 'ent_ceci', prospect: 'Aisa', people: '5 personas', allPresent: 'Sí',
-              occupations: 'Camionero, independiente', date: '2026-12-26', time: '18:00',
-              location: 'Capital, enfrente de Havanna', status: 'reprogramada',
-              saleAmount: 0, myProfit: 0, approved: false, referrals: 0,
-              objection: '', reschedDate: '', reschedTime: '', reschedReason: 'No estaba el marido'
-            },
-            {
-              id: 'demo_5', entId: 'ent_ceci', prospect: 'Natalia Saenz', people: 'A confirmar', allPresent: 'A confirmar',
-              occupations: 'No informada', date: '2026-12-30', time: '18:00',
-              location: 'Barrio Los Olivos, calle San José, casa 3, Mza A, Sta Lucía', status: 'pendiente',
-              saleAmount: 0, myProfit: 0, approved: false, referrals: 0,
-              objection: '', reschedDate: '', reschedTime: '', reschedReason: ''
-            },
-            {
-              id: 'demo_6', entId: 'ent_ceci', prospect: 'Héctor Gómez', people: '4 personas', allPresent: 'Sí',
-              occupations: 'No informada', date: '2027-01-04', time: '20:00',
-              location: 'Sta Lucía, Villa Manuelita, calle Coronel 2405 Este', status: 'pendiente',
-              saleAmount: 0, myProfit: 0, approved: false, referrals: 0,
-              objection: '', reschedDate: '', reschedTime: '', reschedReason: ''
-            }
-          ],
-          studyMaterials: [
-            {
-              id: 'mat_1', title: 'Base de datos y método de prospección', category: 'Prospección',
-              type: 'link', url: 'https://www.youtube.com', fileName: '', fileData: '',
-              note: 'Revisá los primeros puntos antes de salir a prospectar.'
-            },
-            {
-              id: 'mat_2', title: 'Manejo de objeciones y cierres efectivos', category: 'Cierre',
-              type: 'link', url: 'https://www.youtube.com', fileName: '', fileData: '',
-              note: 'Claves para responder "lo consulto con mi pareja".'
-            }
-          ],
+          demos: [],
+          studyMaterials: [],
           gym: {
             weightKg: 76,
-            sessionNames: {
-              '2026-12-23': 'Pecho y Tríceps'
-            },
-            logs: [
-              { id: 'g_prev_1', date: '2026-12-23', kind: 'strength', exercise: 'Press inclinado con mancuernas', group: 'Pecho', sets: 2, reps: 7, rir: 1, weightLifted: 27.5, minutes: 0, intensity: '', kcal: 82 },
-              { id: 'g_1', date: TODAY_STR, kind: 'strength', exercise: 'Press inclinado con mancuernas', group: 'Pecho', sets: 2, reps: 8, rir: 0, weightLifted: 30, minutes: 0, intensity: '', kcal: 96 },
-              { id: 'g_2', date: TODAY_STR, kind: 'cardio', exercise: 'Caminata moderada', group: 'Cardio', sets: 0, reps: 0, rir: null, minutes: 35, intensity: 'mod', kcal: 168 }
-            ]
+            sessionNames: {},
+            logs: []
           },
           finance: {
             manualSales: [],
-            fixedExpenses: [
-              { id: 'exp_1', name: 'Gimnasio', amount: 35000, dueDay: 10, paid: false },
-              { id: 'exp_2', name: 'Internet / Celular', amount: 42000, dueDay: 15, paid: false },
-              { id: 'exp_3', name: 'Suscripciones / Apps', amount: 18000, dueDay: 5, paid: true }
-            ]
+            fixedExpenses: []
           }
         };
       }
 
       function loadState() {
+        const cleanBase = defaultState();
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
+          if (!raw) return cleanBase;
           const parsed = JSON.parse(raw);
-          return { ...defaultState(), ...parsed };
+          const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+          return {
+            selectedEntId: parsed.selectedEntId || cleanBase.selectedEntId,
+            agendaSelectedDate: parsed.agendaSelectedDate || TODAY_STR,
+            agendaItems: toArr(parsed.agendaItems),
+            habits: toArr(parsed.habits).length ? toArr(parsed.habits) : cleanBase.habits,
+            entrepreneurs: toArr(parsed.entrepreneurs).map(e => ({ ...e, role: e.role || (e.id === 'ent_emi' ? 'Líder' : 'Emprendedor') })),
+            demos: toArr(parsed.demos),
+            studyMaterials: toArr(parsed.studyMaterials).filter(m => m && m.id !== 'mat_1' && m.id !== 'mat_2'),
+            gym: {
+              weightKg: Number(parsed.gym?.weightKg) || 76,
+              sessionNames: (parsed.gym && parsed.gym.sessionNames && typeof parsed.gym.sessionNames === 'object') ? parsed.gym.sessionNames : {},
+              logs: toArr(parsed.gym?.logs)
+            },
+            finance: {
+              manualSales: toArr(parsed.finance?.manualSales),
+              fixedExpenses: toArr(parsed.finance?.fixedExpenses)
+            },
+            _updatedAt: Number(parsed._updatedAt) || 0
+          };
         } catch (e) {
-          return defaultState();
+          return cleanBase;
         }
       }
 
@@ -1767,17 +1734,26 @@
               ms: toArr(state.finance?.manualSales)
             });
             if (remoteHash !== localHash || !silent) {
-              state = { ...defaultState(), ...remote };
-              state.habits = toArr(state.habits).length ? toArr(state.habits) : defaultState().habits;
-              state.agendaItems = toArr(state.agendaItems);
-              state.demos = toArr(state.demos);
-              state.entrepreneurs = toArr(state.entrepreneurs);
-              state.studyMaterials = toArr(state.studyMaterials);
-              if (!state.gym) state.gym = defaultState().gym;
-              state.gym.logs = toArr(state.gym.logs);
-              if (!state.finance) state.finance = defaultState().finance;
-              state.finance.fixedExpenses = toArr(state.finance.fixedExpenses);
-              state.finance.manualSales = toArr(state.finance.manualSales);
+              const cleanBase = defaultState();
+              state = {
+                selectedEntId: remote.selectedEntId || cleanBase.selectedEntId,
+                agendaSelectedDate: remote.agendaSelectedDate || TODAY_STR,
+                agendaItems: toArr(remote.agendaItems),
+                habits: toArr(remote.habits).length ? toArr(remote.habits) : cleanBase.habits,
+                entrepreneurs: toArr(remote.entrepreneurs).map(e => ({ ...e, role: e.role || (e.id === 'ent_emi' ? 'Líder' : 'Emprendedor') })),
+                demos: toArr(remote.demos),
+                studyMaterials: toArr(remote.studyMaterials).filter(m => m && m.id !== 'mat_1' && m.id !== 'mat_2'),
+                gym: {
+                  weightKg: Number(remote.gym?.weightKg) || 76,
+                  sessionNames: (remote.gym && remote.gym.sessionNames && typeof remote.gym.sessionNames === 'object') ? remote.gym.sessionNames : {},
+                  logs: toArr(remote.gym?.logs)
+                },
+                finance: {
+                  manualSales: toArr(remote.finance?.manualSales),
+                  fixedExpenses: toArr(remote.finance?.fixedExpenses)
+                },
+                _updatedAt: Number(remote._updatedAt) || Date.now()
+              };
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
               renderAll();
             }
@@ -2339,6 +2315,28 @@
       }
 
       /* ======================= BUSINESS LOGIC ======================= */
+      function getRoleBadge(role) {
+        const r = role || 'Emprendedor';
+        if (r === 'Líder') return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/35">Líder</span>`;
+        if (r === 'Coordinador') return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35">Coordinador</span>`;
+        return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-white/10 text-slate-300">Emprendedor</span>`;
+      }
+
+      function populateAccompaniedSelect(excludeEntId, selectedVal = 'Solo/a') {
+        const sel = document.getElementById('demoAccompaniedBy');
+        if (!sel) return;
+        const others = state.entrepreneurs.filter(e => e.id !== excludeEntId);
+        sel.innerHTML = `<option value="Solo/a">Solo/a (sin acompañante)</option>` +
+          others.map(e => {
+            const label = `${e.name} (${e.role || 'Emprendedor'})`;
+            return `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
+          }).join('');
+        if (selectedVal && ![...sel.options].some(o => o.value === selectedVal)) {
+          sel.innerHTML += `<option value="${escapeHtml(selectedVal)}">${escapeHtml(selectedVal)}</option>`;
+        }
+        sel.value = selectedVal || 'Solo/a';
+      }
+
       function getStatusBadge(status) {
         const map = {
           pendiente: { label: 'Pendiente', cls: 'bg-blue-500/15 text-sky-300 border-blue-500/35' },
@@ -2374,7 +2372,7 @@
             <div data-select-ent="${e.id}" class="cursor-pointer rounded-2xl p-3.5 transition-all border ${active ? 'bg-blue-600/20 border-blue-500/60 shadow-lg shadow-blue-950/50' : 'neu-inset border-white/5 hover:border-white/15'}">
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="font-bold text-sm text-white truncate">${escapeHtml(e.name)}</p>
+                  <div class="flex items-center gap-1.5 flex-wrap"><p class="font-bold text-sm text-white truncate">${escapeHtml(e.name)}</p>${getRoleBadge(e.role)}</div>
                   <p class="text-[11px] text-slate-400">Inicio: ${fmtDateAR(e.startDate)}</p>
                 </div>
                 <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-orange-500/15 text-orange-400">${demos.length} demos</span>
@@ -2415,7 +2413,7 @@
         panel.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-white/10">
             <div>
-              <h3 class="text-xl font-extrabold text-white">${escapeHtml(ent.name)}</h3>
+              <div class="flex items-center gap-2.5 flex-wrap"><h3 class="text-xl font-extrabold text-white">${escapeHtml(ent.name)}</h3>${getRoleBadge(ent.role)}</div>
               <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-1.5">
                 <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400"></i> Inicio: ${fmtDateAR(ent.startDate)}</span>
                 <span class="flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5 text-orange-400"></i> ${ent.phone ? escapeHtml(ent.phone) : 'Sin teléfono cargado'}</span>
@@ -2485,6 +2483,7 @@
                     <p><span class="text-slate-500">¿Están todos?:</span> ${escapeHtml(d.allPresent || 'A confirmar')}</p>
                     <p><span class="text-slate-500">Ocupaciones:</span> ${escapeHtml(d.occupations || 'No informada')}</p>
                     <p><span class="text-slate-500">Ubicación:</span> ${escapeHtml(d.location || '-')}</p>
+                    <p><span class="text-slate-500">Acompañado por:</span> <span class="text-sky-300 font-medium">${escapeHtml(d.accompaniedBy || 'Solo/a')}</span></p>
                   </div>
                   ${d.status === 'vendida' ? `<p class="mt-2 text-xs text-emerald-400 font-semibold">Venta: ${fmtMoney(d.saleAmount)} · ${d.referrals || 0} referidos</p>` : ''}
                   ${d.status === 'no_vendida' && d.objection ? `<p class="mt-2 text-xs text-orange-300">Objeción: ${escapeHtml(d.objection)}</p>` : ''}
@@ -2512,6 +2511,7 @@
           document.getElementById('demoEditId').value = '';
           document.getElementById('demoEntId').value = ent.id;
           document.getElementById('demoDate').value = TODAY_STR;
+          populateAccompaniedSelect(ent.id, 'Solo/a');
           openModal('modalDemo');
         });
         panel.querySelectorAll('[data-edit-demo]').forEach(b => b.addEventListener('click', () => {
@@ -2526,6 +2526,7 @@
           document.getElementById('demoDate').value = dm.date || TODAY_STR;
           document.getElementById('demoTime').value = dm.time || '10:00';
           document.getElementById('demoLocation').value = dm.location || '';
+          populateAccompaniedSelect(dm.entId, dm.accompaniedBy || 'Solo/a');
           openModal('modalDemo');
         }));
         panel.querySelectorAll('[data-post-demo]').forEach(b => b.addEventListener('click', () => openPostDemoModal(b.dataset.postDemo)));
@@ -2544,6 +2545,7 @@
         document.getElementById('entName').value = ent ? ent.name : '';
         document.getElementById('entStartDate').value = ent ? ent.startDate : TODAY_STR;
         document.getElementById('entPhone').value = ent ? (ent.phone || '') : '';
+        document.getElementById('entRole').value = ent ? (ent.role || 'Emprendedor') : 'Emprendedor';
         openModal('modalEntrepreneur');
       }
 
@@ -2586,7 +2588,7 @@
           d.prospect,
           `${d.people || '-'}\nTodos: ${d.allPresent || '-'}`,
           d.occupations || '-',
-          d.location || '-',
+          `${d.location || '-'}\nAcomp.: ${d.accompaniedBy || 'Solo/a'}`,
           d.status.toUpperCase(),
           d.status === 'vendida' ? `${fmtMoney(d.saleAmount)}\nRef: ${d.referrals || 0}` :
             d.status === 'no_vendida' ? `Obj: ${d.objection || '-'}` :
@@ -2698,7 +2700,7 @@
           container.innerHTML = `<div class="col-span-full neu-inset rounded-2xl p-8 text-center text-sm text-slate-400">Subí tu primer link o PDF de estudio.</div>`;
           return;
         }
-        const entOptions = state.entrepreneurs.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('');
+        const entOptions = state.entrepreneurs.filter(e => e && e.id !== 'ent_emi' && e.role !== 'Líder').map(e => `<option value="${e.id}">${escapeHtml(e.name)}${e.role === 'Coordinador' ? ' (Coord.)' : ''}</option>`).join('');
 
         container.innerHTML = state.studyMaterials.map(m => `
           <div class="neu-surface rounded-2xl p-4 border border-white/5 flex flex-col justify-between gap-3">
@@ -3458,7 +3460,8 @@
           const payload = {
             name: document.getElementById('entName').value.trim(),
             startDate: document.getElementById('entStartDate').value,
-            phone: document.getElementById('entPhone').value.trim()
+            phone: document.getElementById('entPhone').value.trim(),
+            role: document.getElementById('entRole').value || 'Emprendedor'
           };
           if (editId) {
             const target = state.entrepreneurs.find(x => x.id === editId);
@@ -3486,7 +3489,8 @@
             occupations: document.getElementById('demoOccupations').value.trim() || 'No informada',
             date: document.getElementById('demoDate').value,
             time: document.getElementById('demoTime').value,
-            location: document.getElementById('demoLocation').value.trim()
+            location: document.getElementById('demoLocation').value.trim(),
+            accompaniedBy: document.getElementById('demoAccompaniedBy')?.value || 'Solo/a'
           };
           if (editId) {
             const target = state.demos.find(x => x.id === editId);
