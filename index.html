@@ -90,6 +90,8 @@
     }
 
     .bottom-dock {
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
       position: fixed;
       bottom: max(14px, env(safe-area-inset-bottom));
       left: 50%;
@@ -605,92 +607,12 @@
   </style>
 </head>
 <body>
-  <!-- DEVICE SELECTOR SCREEN -->
-  <div id="deviceSelectorScreen" class="mode-overlay no-print">
-    <div class="w-full max-w-md text-center flex flex-col items-center gap-6">
-      <div class="flex flex-col items-center gap-3">
-        <img src="data:image/jpeg;base64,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" alt="TODO" class="w-20 h-20 rounded-3xl shadow-2xl border border-white/15" />
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">¿Dónde lo estás usando?</h1>
-        <p class="text-xs sm:text-sm text-slate-400">Elegí el modo para adaptar la pantalla a este dispositivo.</p>
-      </div>
-
-      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <button id="btnSelectIpad" class="mini-card p-6 flex flex-col items-center gap-3 hover:border-blue-500/45 transition-all active:scale-95">
-          <div class="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/35 text-sky-400 flex items-center justify-center">
-            <i data-lucide="tablet" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <p class="text-base font-bold text-white">iPad</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Dashboard completo</p>
-          </div>
-        </button>
-
-        <button id="btnSelectPhone" class="mini-card p-6 flex flex-col items-center gap-3 hover:border-orange-500/45 transition-all active:scale-95">
-          <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/35 text-orange-400 flex items-center justify-center">
-            <i data-lucide="mic" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <p class="text-base font-bold text-white">Celular</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Modo rápido</p>
-          </div>
-        </button>
-      </div>
-
-      <button id="btnOpenCloudSyncModal" class="text-xs text-slate-400 hover:text-sky-400 flex items-center gap-1.5 transition-colors pt-1">
-        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-        <span id="cloudStatusSelectorLabel">Configurar sincronización iPad ↔ Celular</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- PHONE VOICE-ONLY MODE -->
-  <div id="phoneVoiceScreen" class="mode-overlay hidden no-print">
-    <div class="w-full max-w-sm flex flex-col items-center justify-between min-h-[88dvh] py-4">
-      <div class="w-full flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <img src="data:image/jpeg;base64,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" alt="TODO" class="w-9 h-9 rounded-xl border border-white/10" />
-          <span class="text-base font-bold text-white tracking-tight">TODO Voz</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnPhoneCloud" class="neu-btn p-2.5 rounded-xl text-sky-400" title="Sincronización en la nube">
-            <i data-lucide="cloud" class="w-4 h-4"></i>
-          </button>
-          <button id="btnSwitchModeFromPhone" class="neu-btn px-3 py-2 rounded-xl text-xs text-slate-300 font-medium">Cambiar</button>
-        </div>
-      </div>
-
-      <div class="flex flex-col items-center text-center gap-6 my-auto w-full">
-        <div>
-          <p id="voiceStatusLabel" class="text-sm font-medium text-slate-300 min-h-[20px]"></p>
-        </div>
-
-        <button id="btnVoiceMic" class="voice-mic-btn text-white" aria-label="Hablar">
-          <i id="voiceMicIcon" data-lucide="mic" class="w-14 h-14 text-sky-400"></i>
-        </button>
-
-        <div id="voiceTranscriptBox" class="w-full mini-card px-4 py-3.5 min-h-[58px] flex items-center justify-center text-sm text-slate-200">
-          <span class="text-slate-500 text-xs">Tu comando aparecerá acá...</span>
-        </div>
-
-        <div id="voiceResultBox" class="hidden w-full rounded-2xl px-4 py-3 text-xs font-medium border text-left"></div>
-      </div>
-
-      <!-- Optional quick text fallback inside Phone mode -->
-      <form id="voiceTextForm" class="w-full flex items-center gap-2 pt-3">
-        <input id="voiceTextInput" type="text" placeholder="O escribí rápido acá..." class="input-dark flex-1 px-3.5 py-3 text-sm" />
-        <button type="submit" class="btn-orange p-3 rounded-xl text-white shrink-0" aria-label="Enviar">
-          <i data-lucide="send" class="w-4 h-4"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- CLOUD SYNC MODAL (Firebase Realtime DB URL) -->
   <div id="modalCloudSync" class="modal-backdrop">
     <div class="glass-card w-full max-w-md p-6 sm:p-7">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-sky-400"></i> Sincronización Celular ↔ iPad
+          <i data-lucide="cloud" class="w-5 h-5 text-sky-400"></i> Respaldo en la Nube (Firebase)
         </h3>
         <button data-close-modal="modalCloudSync" class="neu-btn p-2 rounded-xl text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -733,12 +655,10 @@
       </div>
       <div class="flex items-center gap-2">
         <span id="headerDateLabel" class="hidden sm:inline text-xs text-slate-400"></span>
-        <button id="btnCloudIpad" class="neu-btn p-2 rounded-xl text-sky-400/80 hover:text-sky-300" title="Sincronizar con celular">
+        <button id="btnCloudIpad" class="neu-btn p-2 rounded-xl text-sky-400/80 hover:text-sky-300" title="Respaldo en la nube">
           <i data-lucide="cloud" class="w-4 h-4"></i>
         </button>
-        <button id="btnSwitchModeFromIpad" class="neu-btn p-2 rounded-xl text-slate-400 hover:text-white" title="Cambiar entre iPad y Celular">
-          <i data-lucide="smartphone" class="w-4 h-4"></i>
-        </button>
+
       </div>
     </header>
 
@@ -1330,6 +1250,118 @@
         </div>
       </div>
     </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: DECISIONES 10×10 -->
+    <!-- ===================================================================== -->
+    <section id="tab-decisions" class="tab-view">
+      <div class="space-y-6">
+        <!-- Header & Action Input -->
+        <div class="glass-card glass-card-blue p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                <i data-lucide="scale" class="w-6 h-6 text-sky-400"></i> Análisis de Decisiones 10×10
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">Completá la acción y al menos una columna (10/10) para ver el veredicto, guardar o exportar PDF.</p>
+            </div>
+            <button id="btnDecClear" type="button" class="neu-btn px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 flex items-center gap-1.5 self-start md:self-auto">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Limpiar tabla
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div class="lg:col-span-8 min-w-0">
+              <label for="decActionInput" class="block text-xs text-slate-400 mb-1.5 font-medium">Acción a evaluar *</label>
+              <input id="decActionInput" type="text" placeholder="Ej: Cambiar de oficina, lanzar un nuevo producto, comprar un auto..." class="input-dark w-full px-4 py-3 text-sm font-medium" />
+            </div>
+            <div class="lg:col-span-4 min-w-0">
+              <label class="block text-xs text-slate-400 mb-1.5 font-medium">Modo de evaluación</label>
+              <div class="grid grid-cols-2 gap-2 neu-inset p-1.5 rounded-2xl">
+                <button id="btnDecModeDo" type="button" data-dec-mode="do" class="py-2.5 px-2 rounded-xl text-xs font-bold transition-all neu-pill-active text-center">
+                  De realizarlo
+                </button>
+                <button id="btnDecModeDont" type="button" data-dec-mode="dont" class="py-2.5 px-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white text-center">
+                  De no realizarlo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automatic Verdict Card (shown as soon as one column hits 10/10) -->
+        <div id="decVerdictCard" class="hidden glass-card p-5 sm:p-6 border">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div id="decVerdictIconWrap" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0">
+                <i id="decVerdictIcon" data-lucide="check-circle-2" class="w-6 h-6"></i>
+              </div>
+              <div class="min-w-0">
+                <p id="decVerdictSub" class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Veredicto automático</p>
+                <h3 id="decVerdictTitle" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">—</h3>
+                <p id="decVerdictDetail" class="text-xs text-slate-300 mt-0.5"></p>
+              </div>
+            </div>
+            <span id="decVerdictBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap self-start sm:self-center">0 vs 0</span>
+          </div>
+        </div>
+
+        <!-- Two Columns: Ventajas (1..10) & Desventajas (1..10) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Ventajas -->
+          <div class="glass-card glass-card-blue p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="thumbs-up" class="w-5 h-5 text-sky-400"></i> Ventajas
+              </h3>
+              <span id="decProsCount" class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-sky-300 border border-blue-500/35">0 / 10</span>
+            </div>
+            <div class="w-full h-2 rounded-full neu-inset overflow-hidden mb-4">
+              <div id="decProsBar" class="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="decProsList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Desventajas -->
+          <div class="glass-card glass-card-orange p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="thumbs-down" class="w-5 h-5 text-orange-400"></i> Desventajas
+              </h3>
+              <span id="decConsCount" class="px-2.5 py-1 rounded-full text-xs font-bold bg-orange-500/15 text-orange-300 border border-orange-500/35">0 / 10</span>
+            </div>
+            <div class="w-full h-2 rounded-full neu-inset overflow-hidden mb-4">
+              <div id="decConsBar" class="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="decConsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Actions Row (strictly disabled until action + 10/10 on at least one column) -->
+        <div class="glass-card p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <p id="decValidationHint" class="text-xs text-slate-400">Escribí la acción a evaluar y completá al menos una columna al 10/10 para habilitar los botones.</p>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            <button id="btnDecSave" type="button" disabled class="btn-blue px-5 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none">
+              <i data-lucide="save" class="w-4 h-4"></i> Guardar sesión
+            </button>
+            <button id="btnDecPdf" type="button" disabled class="btn-orange px-5 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Descargar / Compartir PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Persistent History -->
+        <div class="glass-card p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="history" class="w-5 h-5 text-sky-400"></i> Historial de Decisiones
+            </h3>
+            <span id="decHistoryCount" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300">0</span>
+          </div>
+          <div id="decHistoryList" class="space-y-3.5"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div class="h-12 w-full pointer-events-none" aria-hidden="true"></div>
@@ -1342,6 +1374,7 @@
     <button data-tab="gym" class="nav-tab dock-tab">Gym</button>
     <button data-tab="business" class="nav-tab dock-tab">Negocio</button>
     <button data-tab="finance" class="nav-tab dock-tab">Finanzas</button>
+    <button data-tab="decisions" class="nav-tab dock-tab">Decisiones</button>
   </nav>
 
   <!-- ===================================================================== -->
@@ -1642,6 +1675,7 @@
           selectedEntId: 'ent_ceci',
           agendaSelectedDate: TODAY_STR,
           agendaItems: [],
+        decisions10x10: [],
           habits: [
             { id: 'h_room', title: 'Ordenar la pieza', desc: 'Mantener el espacio limpio y despejado', reminderTime: '09:30', reminderText: 'Recordatorio: ordenar la pieza al arrancar el día', icon: 'home', type: 'simple', history: {} },
             { id: 'h_food', title: 'Comida (Fitia)', desc: 'Registrar almuerzo y cena en Fitia', reminderTime: '13:30', reminderText: 'Recordatorio: registrar almuerzo y cena en Fitia', icon: 'utensils', type: 'meals', meals: {}, history: {} },
@@ -1679,6 +1713,7 @@
             selectedEntId: parsed.selectedEntId || cleanBase.selectedEntId,
             agendaSelectedDate: parsed.agendaSelectedDate || TODAY_STR,
             agendaItems: toArr(parsed.agendaItems),
+            decisions10x10: toArr(parsed.decisions10x10),
             habits: toArr(parsed.habits).length ? toArr(parsed.habits) : cleanBase.habits,
             entrepreneurs: toArr(parsed.entrepreneurs).map(e => ({ ...e, role: e.role || (e.id === 'ent_emi' ? 'Líder' : 'Emprendedor') })),
             demos: toArr(parsed.demos),
@@ -1784,6 +1819,7 @@
                 selectedEntId: remote.selectedEntId || cleanBase.selectedEntId,
                 agendaSelectedDate: remote.agendaSelectedDate || TODAY_STR,
                 agendaItems: toArr(remote.agendaItems),
+              decisions10x10: toArr(remote.decisions10x10),
                 habits: toArr(remote.habits).length ? toArr(remote.habits) : cleanBase.habits,
                 entrepreneurs: toArr(remote.entrepreneurs).map(e => ({ ...e, role: e.role || (e.id === 'ent_emi' ? 'Líder' : 'Emprendedor') })),
                 demos: toArr(remote.demos),
@@ -1874,7 +1910,7 @@
       }
 
       /* ======================= NAVIGATION ======================= */
-      const TAB_ORDER = ['overview', 'agenda', 'habits', 'gym', 'business', 'finance'];
+      const TAB_ORDER = ['overview', 'agenda', 'habits', 'gym', 'business', 'finance', 'decisions'];
       let currentTabId = 'overview';
 
       function updateDockIndicator() {
@@ -1913,7 +1949,8 @@
           habits: 'Hábitos',
           business: 'Negocio',
           gym: 'Gym',
-          finance: 'Finanzas'
+          finance: 'Finanzas',
+          decisions: 'Decisiones'
         };
         const titleEl = document.getElementById('pageMainTitle');
         if (titleEl) titleEl.textContent = titles[tabId] || 'Inicio';
@@ -3392,6 +3429,7 @@
         renderBusiness();
         renderGym();
         renderFinance();
+        if (typeof renderDecisionsHistory === 'function') renderDecisionsHistory();
         renderOverview();
         renderGymCharts();
         if (window.lucide) lucide.createIcons();
@@ -3712,188 +3750,25 @@
       }
 
       /* ======================= DEVICE MODE & PHONE VOICE ======================= */
-      function updateCloudStatusLabels() {
-        const url = getCloudUrl();
-        const el = document.getElementById('cloudStatusSelectorLabel');
-        if (el) el.textContent = url ? 'Nube conectada ✓ (editar URL)' : 'Configurar sincronización iPad ↔ Celular';
-      }
-
-      function applyDeviceMode(mode) {
-        const sel = document.getElementById('deviceSelectorScreen');
-        const phone = document.getElementById('phoneVoiceScreen');
-        if (!mode) {
-          sel?.classList.remove('hidden');
-          phone?.classList.add('hidden');
-          return;
-        }
-        try { localStorage.setItem(MODE_KEY, mode); } catch {}
-        if (mode === 'phone') {
-          sel?.classList.add('hidden');
-          phone?.classList.remove('hidden');
-        } else {
-          sel?.classList.add('hidden');
-          phone?.classList.add('hidden');
-          renderAll();
-          setTimeout(updateDockIndicator, 80);
-        }
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function parseDateFromSpeech(q) {
-        const d = new Date();
-        if (/pasado manana/.test(q)) d.setDate(d.getDate() + 2);
-        else if (/manana/.test(q)) d.setDate(d.getDate() + 1);
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      }
-
-      function parseTimeFromSpeech(q) {
-        const range = q.match(/(?:de\s+)?(\d{1,2})(?::(\d{2}))?\s*(?:a|hasta|-)\s*(\d{1,2})(?::(\d{2}))?/);
-        if (range) {
-          const pad = n => String(n).padStart(2, '0');
-          return { start: `${pad(range[1])}:${range[2] || '00'}`, end: `${pad(range[3])}:${range[4] || '00'}` };
-        }
-        const single = q.match(/(?:a las\s+|las\s+)(\d{1,2})(?::(\d{2}))?/);
-        if (single) {
-          const h = Math.min(23, Number(single[1]));
-          const m = Number(single[2] || 0);
-          const pad = n => String(n).padStart(2, '0');
-          const endH = (h + 1) % 24;
-          return { start: `${pad(h)}:${pad(m)}`, end: `${pad(endH)}:${pad(m)}` };
-        }
-        const now = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        return { start: `${pad(now.getHours())}:00`, end: `${pad((now.getHours() + 1) % 24)}:00` };
-      }
-
-      async function executeVoiceCommand(rawText) {
-        const text = (rawText || '').trim();
-        if (!text) return;
-        const q = normalizeText(text);
-        const resBox = document.getElementById('voiceResultBox');
-        await pullCloudState(true);
-        const showRes = (msg, ok = true) => {
-          if (!resBox) return;
-          resBox.classList.remove('hidden');
-          resBox.className = `w-full rounded-2xl px-4 py-3 text-xs font-medium border text-left ${ok ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300' : 'bg-orange-500/10 border-orange-500/35 text-orange-300'}`;
-          resBox.innerHTML = msg;
-        };
-
-        // 1. Complete / report what happened with an activity or habit
-        if (/^(ya\s|complete|termine|hice\s.*(pieza|cliente|almuerzo|cena|caminat|caminar)|marcar|hecho)/.test(q) || /\b(ya lo hice|realizada|completada|listo)\b/.test(q)) {
-          const date = parseDateFromSpeech(q);
-          let synced = [];
-
-          // Mark matching agenda item if present
-          state.agendaItems = state.agendaItems || [];
-          const matchItem = state.agendaItems.find(it => it.date === date && !it.done && q.split(/\s+/).some(w => w.length >= 4 && normalizeText(it.title).includes(w)));
-          if (matchItem) {
-            matchItem.done = true;
-            applyAgendaSync(matchItem);
-            synced.push(`Agenda: <strong>${escapeHtml(matchItem.title)}</strong>`);
-          }
-
-          // Check direct habit match
-          const hm = interpretAgendaTitle(text, date);
-          if (hm && hm.type === 'habit') {
-            const h = state.habits.find(x => x.id === hm.habitId);
-            if (h) { h.history = h.history || {}; h.history[date] = true; synced.push(`Hábito: <strong>${escapeHtml(h.title)}</strong>`); }
-          } else if (hm && hm.type === 'meal') {
-            const h = state.habits.find(x => x.id === hm.habitId);
-            if (h) {
-              h.meals = h.meals || {}; h.meals[date] = h.meals[date] || { lunch: false, dinner: false };
-              if (hm.meal === 'lunch' || hm.meal === 'both') h.meals[date].lunch = true;
-              if (hm.meal === 'dinner' || hm.meal === 'both') h.meals[date].dinner = true;
-              synced.push(`<strong>${escapeHtml(hm.label)}</strong>`);
-            }
-          }
-
-          if (synced.length > 0) {
-            saveState();
-            renderAll();
-            showRes(`✓ Marcado como realizado (${fmtDateAR(date)}):<br>${synced.join(' · ')}`, true);
-            return;
-          }
-        }
-
-        // 2. Quick Gym workout log via voice
-        if (/\b(series|reps|repeticiones|kilos|kg|rir|press|sentadilla|remo|curl|camine)\b/.test(q)) {
-          const date = parseDateFromSpeech(q);
-          if (/camine|caminata/.test(q)) {
-            const minM = q.match(/(\d+)\s*(?:min|minutos)/);
-            const mins = minM ? Number(minM[1]) : 60;
-            const est = interpretExercise('Caminata moderada', 'cardio', 0, 0, 0, mins, 'mod', state.gym.weightKg);
-            state.gym.logs.push({ id: uid('g'), date, kind: 'cardio', exercise: 'Caminata (voz)', group: est.group, sets: 0, reps: 0, weightLifted: 0, rir: null, minutes: mins, intensity: 'mod', kcal: est.kcal });
-            saveState(); renderAll();
-            showRes(`🔥 Gym actualizado: <strong>Caminata ${mins} min</strong> (~${est.kcal} kcal) para el ${fmtDateAR(date)}.`, true);
-            return;
-          }
-          const setsM = q.match(/(\d+)\s*series?/);
-          const repsM = q.match(/(?:de\s+|x\s*)(\d+)\s*(?:reps?|repeticiones)?/);
-          const kgM = q.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|kilos?)/);
-          const rirM = q.match(/rir\s*(\d)/);
-          const sets = setsM ? Number(setsM[1]) : 2;
-          const reps = repsM ? Number(repsM[1]) : 8;
-          const weightLifted = kgM ? Number(kgM[1].replace(',', '.')) : 0;
-          const rir = rirM ? Number(rirM[1]) : 0;
-          const est = interpretExercise(text, 'strength', sets, reps, rir, 0, '', state.gym.weightKg, weightLifted);
-          state.gym.logs.push({ id: uid('g'), date, kind: 'strength', exercise: text, group: est.group, sets, reps, weightLifted, rir, minutes: 0, intensity: '', kcal: est.kcal });
-          saveState(); renderAll();
-          showRes(`💪 Gym actualizado: <strong>${escapeHtml(text)}</strong> (${sets}×${reps}${weightLifted ? ' · ' + weightLifted + ' kg' : ''} · RIR ${rir} · ~${est.kcal} kcal).`, true);
-          return;
-        }
-
-        // 3. Default: Schedule in Agenda
-        const date = parseDateFromSpeech(q);
-        const { start, end } = parseTimeFromSpeech(q);
-        let cleanTitle = text
-          .replace(/^(agenda|agendame|agendar|anota|anotame|pone|poneme|recorda|recordame)\s+/i, '')
-          .replace(/\s+(hoy|manana|mañana|pasado manana|pasado mañana)/gi, '')
-          .replace(/\s+a las\s+\d{1,2}(?::\d{2})?(?:\s*hs)?/gi, '')
-          .replace(/\s+de\s+\d{1,2}(?::\d{2})?\s*(?:a|hasta|-)\s*\d{1,2}(?::\d{2})?/gi, '')
-          .trim();
-        if (!cleanTitle) cleanTitle = text;
-        cleanTitle = cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1);
-
-        const match = interpretAgendaTitle(cleanTitle, date);
-        state.agendaItems = state.agendaItems || [];
-        state.agendaItems.push({
-          id: uid('ag'), date, start, end, title: cleanTitle, done: false, matchedLabel: match ? match.label : ''
-        });
-        state._updatedAt = Date.now();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-        renderAll();
-        const pushRes = await pushCloudState();
-        const syncNote = pushRes.ok
-          ? `<br><span class="text-emerald-300 font-semibold">☁️ Sincronizado con el iPad ✓</span>`
-          : `<br><span class="text-orange-300 font-semibold">⚠️ No se subió: ${escapeHtml(pushRes.error)}</span>`;
-        showRes(`📅 Agendado (${fmtDateAR(date)} · ${start}):<br><strong>${escapeHtml(cleanTitle)}</strong>${match ? `<br><span class="text-sky-300">Vinculado con ${escapeHtml(match.label)}</span>` : ''}${syncNote}`, pushRes.ok);
-      }
-
-      function initDeviceAndVoice() {
-        updateCloudStatusLabels();
-
-        document.getElementById('btnSelectIpad')?.addEventListener('click', () => applyDeviceMode('ipad'));
-        document.getElementById('btnSelectPhone')?.addEventListener('click', () => applyDeviceMode('phone'));
-        document.getElementById('btnSwitchModeFromPhone')?.addEventListener('click', () => applyDeviceMode(null));
-        document.getElementById('btnSwitchModeFromIpad')?.addEventListener('click', () => applyDeviceMode(null));
-
+      function initCloudSync() {
         async function refreshCloudDiag() {
           const box = document.getElementById('cloudDiagBox');
           if (!box) return;
-          const base = getCloudUrl();
-          box.textContent = 'Probando conexión con Firebase...';
+          const url = getCloudUrl();
+          if (!url) {
+            box.innerHTML = `<span class="text-slate-400">Sin URL configurada.</span>`;
+            return;
+          }
+          box.innerHTML = `<span class="text-sky-300">Probando conexión con Firebase...</span>`;
           try {
-            const res = await fetch(`${base}/todo_state.json?t=${Date.now()}`, { cache: 'no-store' });
-            if (!res.ok) {
-              box.innerHTML = `<span class="text-orange-400 font-semibold">Error HTTP ${res.status}</span> — Revisá que las Reglas de Firebase permitan lectura/escritura.`;
-              return;
+            const r = await fetch(`${url}/todo_state.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (r.ok) {
+              box.innerHTML = `<span class="text-emerald-400 font-semibold">Conectado ✓</span> · Último sync: ${lastCloudSyncAt ? new Date(lastCloudSyncAt).toLocaleTimeString('es-AR') : 'ahora'}`;
+            } else {
+              box.innerHTML = `<span class="text-orange-400 font-semibold">Error HTTP ${r.status}</span> · Revisá las Reglas en Firebase (deben permitir lectura y escritura).`;
             }
-            const data = await res.json();
-            const countAg = data && data.agendaItems ? (Array.isArray(data.agendaItems) ? data.agendaItems.length : Object.keys(data.agendaItems).length) : 0;
-            box.innerHTML = `<span class="text-emerald-400 font-semibold">Conectado ✓</span> · Actividades en nube: <strong>${countAg}</strong> · Locales: <strong>${(state.agendaItems || []).length}</strong>`;
-          } catch {
-            box.innerHTML = `<span class="text-orange-400 font-semibold">Sin conexión</span> — Verificá internet o la URL de Firebase.`;
+          } catch (e) {
+            box.innerHTML = `<span class="text-orange-400 font-semibold">Sin conexión</span> · Verificá tu internet o la URL de Firebase.`;
           }
         }
 
@@ -3904,93 +3779,23 @@
         };
 
         document.getElementById('btnCloudPullNow')?.addEventListener('click', async () => {
-          await pullCloudState(false);
+          const ok = await pullCloudState(false);
           refreshCloudDiag();
+          if (ok) toast('Datos actualizados desde la nube ✓', 'green');
         });
-        document.getElementById('btnOpenCloudSyncModal')?.addEventListener('click', openCloud);
-        document.getElementById('btnPhoneCloud')?.addEventListener('click', openCloud);
         document.getElementById('btnCloudIpad')?.addEventListener('click', openCloud);
 
         document.getElementById('cloudSyncForm')?.addEventListener('submit', async e => {
           e.preventDefault();
           const url = document.getElementById('cloudUrlInput').value.trim().replace(/\/+$/, '');
-          try { localStorage.setItem(CLOUD_KEY, url); } catch {}
-          updateCloudStatusLabels();
+          try { localStorage.setItem(CLOUD_URL_KEY, url); } catch {}
           closeModal('modalCloudSync');
           await pullCloudState(true);
           await pushCloudState();
-          toast('Sincronización configurada ✓', 'green');
+          toast('Respaldo configurado ✓', 'green');
         });
 
-
-        // Voice Recognition (Web Speech API es-AR)
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const micBtn = document.getElementById('btnVoiceMic');
-        const micStatus = document.getElementById('voiceStatusLabel');
-        const tBox = document.getElementById('voiceTranscriptBox');
-        let recognition = null;
-        let listening = false;
-
-        if (SpeechRec) {
-          recognition = new SpeechRec();
-          recognition.lang = 'es-AR';
-          recognition.interimResults = true;
-          recognition.continuous = false;
-
-          recognition.onstart = () => {
-            listening = true;
-            micBtn?.classList.add('listening');
-            if (micStatus) micStatus.textContent = 'Escuchando... hablá ahora';
-          };
-          recognition.onresult = e => {
-            let finalStr = '';
-            let interimStr = '';
-            for (let i = e.resultIndex; i < e.results.length; i++) {
-              if (e.results[i].isFinal) finalStr += e.results[i][0].transcript;
-              else interimStr += e.results[i][0].transcript;
-            }
-            const shown = finalStr || interimStr;
-            if (tBox && shown) tBox.innerHTML = `<span class="text-white font-medium">${escapeHtml(shown)}</span>`;
-            if (finalStr) executeVoiceCommand(finalStr);
-          };
-          recognition.onerror = () => {
-            listening = false;
-            micBtn?.classList.remove('listening');
-            if (micStatus) micStatus.textContent = 'No se pudo escuchar. Probá de nuevo o escribí abajo.';
-          };
-          recognition.onend = () => {
-            listening = false;
-            micBtn?.classList.remove('listening');
-            if (micStatus) micStatus.textContent = '';
-          };
-        }
-
-        micBtn?.addEventListener('click', () => {
-          if (!recognition) {
-            if (micStatus) micStatus.textContent = 'Tu navegador no soporta dictado directo. Escribí abajo.';
-            document.getElementById('voiceTextInput')?.focus();
-            return;
-          }
-          if (listening) recognition.stop();
-          else { try { recognition.start(); } catch {} }
-        });
-
-        document.getElementById('voiceTextForm')?.addEventListener('submit', e => {
-          e.preventDefault();
-          const inp = document.getElementById('voiceTextInput');
-          const val = (inp?.value || '').trim();
-          if (!val) return;
-          if (tBox) tBox.innerHTML = `<span class="text-white font-medium">${escapeHtml(val)}</span>`;
-          executeVoiceCommand(val);
-          inp.value = '';
-        });
-
-        // Initial mode
-        let savedMode = null;
-        try { savedMode = localStorage.getItem(MODE_KEY); } catch {}
-        applyDeviceMode(savedMode);
-
-        // Auto-sync pull on load + every 15s when cloud URL is configured
+        // Auto-sync pull on load + every 4s when cloud URL is configured
         if (getCloudUrl()) {
           pullCloudState(true);
           setInterval(() => pullCloudState(true), 4000);
@@ -4013,14 +3818,443 @@
         lastTouchEnd = now;
       }, { passive: false });
 
+
+      /* ======================= DECISIONES 10×10 LOGIC ======================= */
+      const DEC_STORAGE_KEY = 'todo_decisions_10x10_draft';
+      let decDraft = {
+        action: '',
+        mode: 'do', // 'do' | 'dont'
+        pros: Array(10).fill(''),
+        cons: Array(10).fill('')
+      };
+
+      function getDecisionsHistory() {
+        if (!Array.isArray(state.decisions10x10)) state.decisions10x10 = [];
+        return state.decisions10x10;
+      }
+
+      function computeDecisionVerdict(prosCount, consCount, mode) {
+        if (prosCount === 10 && consCount === 10) {
+          return {
+            key: 'tie',
+            title: 'Empate 10 vs 10: Decisión dividida',
+            detail: 'Ambas columnas llegaron al máximo. Revisá el peso real de cada punto antes de decidir.',
+            badge: '10 vs 10 · Empate',
+            borderCls: 'border-amber-500/45',
+            iconWrapCls: 'bg-amber-500/15 text-amber-300 border border-amber-500/35',
+            badgeCls: 'bg-amber-500/15 text-amber-300 border border-amber-500/35',
+            icon: 'scale',
+            pdfColor: [245, 158, 11]
+          };
+        }
+        const prosWin = prosCount > consCount;
+        const doIt = (mode === 'do' && prosWin) || (mode === 'dont' && !prosWin);
+        if (doIt) {
+          return {
+            key: 'go',
+            title: 'Conviene realizar la acción',
+            detail: mode === 'do'
+              ? `En modo "De realizarlo", predominan las ventajas (${prosCount} vs ${consCount}).`
+              : `En modo "De no realizarlo", predominan las desventajas de no actuar (${consCount} vs ${prosCount}).`,
+            badge: `${prosCount} V vs ${consCount} D`,
+            borderCls: 'border-emerald-500/45',
+            iconWrapCls: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35',
+            badgeCls: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35',
+            icon: 'check-circle-2',
+            pdfColor: [16, 185, 129]
+          };
+        }
+        return {
+          key: 'stop',
+          title: 'No conviene realizar la acción',
+          detail: mode === 'do'
+            ? `En modo "De realizarlo", predominan las desventajas (${consCount} vs ${prosCount}).`
+            : `En modo "De no realizarlo", predominan las ventajas de mantenerte así (${prosCount} vs ${consCount}).`,
+          badge: `${prosCount} V vs ${consCount} D`,
+          borderCls: 'border-orange-500/45',
+          iconWrapCls: 'bg-orange-500/15 text-orange-300 border border-orange-500/35',
+          badgeCls: 'bg-orange-500/15 text-orange-300 border border-orange-500/35',
+          icon: 'alert-triangle',
+          pdfColor: [249, 115, 22]
+        };
+      }
+
+      function saveDecDraft() {
+        try { localStorage.setItem(DEC_STORAGE_KEY, JSON.stringify(decDraft)); } catch (_) {}
+      }
+
+      function loadDecDraft() {
+        try {
+          const raw = localStorage.getItem(DEC_STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              decDraft.action = String(p.action || '');
+              decDraft.mode = p.mode === 'dont' ? 'dont' : 'do';
+              decDraft.pros = Array.from({ length: 10 }, (_, i) => String(p.pros?.[i] || ''));
+              decDraft.cons = Array.from({ length: 10 }, (_, i) => String(p.cons?.[i] || ''));
+            }
+          }
+        } catch (_) {}
+      }
+
+      function updateDecisionUI() {
+        const prosFilled = decDraft.pros.filter(x => x.trim().length > 0).length;
+        const consFilled = decDraft.cons.filter(x => x.trim().length > 0).length;
+        const actionOk = decDraft.action.trim().length > 0;
+        const colOk = prosFilled === 10 || consFilled === 10;
+        const unlocked = actionOk && colOk;
+
+        const pCnt = document.getElementById('decProsCount');
+        const cCnt = document.getElementById('decConsCount');
+        const pBar = document.getElementById('decProsBar');
+        const cBar = document.getElementById('decConsBar');
+        if (pCnt) pCnt.textContent = `${prosFilled} / 10`;
+        if (cCnt) cCnt.textContent = `${consFilled} / 10`;
+        if (pBar) pBar.style.width = `${(prosFilled / 10) * 100}%`;
+        if (cBar) cBar.style.width = `${(consFilled / 10) * 100}%`;
+
+        // Mode toggle buttons
+        const btnDo = document.getElementById('btnDecModeDo');
+        const btnDont = document.getElementById('btnDecModeDont');
+        if (btnDo && btnDont) {
+          const isDo = decDraft.mode === 'do';
+          btnDo.className = `py-2.5 px-2 rounded-xl text-xs font-bold transition-all text-center ${isDo ? 'neu-pill-active' : 'text-slate-400 hover:text-white'}`;
+          btnDont.className = `py-2.5 px-2 rounded-xl text-xs font-bold transition-all text-center ${!isDo ? 'neu-pill-active' : 'text-slate-400 hover:text-white'}`;
+        }
+
+        // Strict validation buttons
+        const btnSave = document.getElementById('btnDecSave');
+        const btnPdf = document.getElementById('btnDecPdf');
+        const hint = document.getElementById('decValidationHint');
+        if (btnSave) btnSave.disabled = !unlocked;
+        if (btnPdf) btnPdf.disabled = !unlocked;
+        if (hint) {
+          if (unlocked) {
+            hint.textContent = 'Listo: ya podés guardar la sesión o exportar / compartir el PDF.';
+            hint.className = 'text-xs text-emerald-400 font-medium';
+          } else if (!actionOk && !colOk) {
+            hint.textContent = 'Escribí la acción a evaluar y completá al menos una columna al 10/10 para habilitar los botones.';
+            hint.className = 'text-xs text-slate-400';
+          } else if (!actionOk) {
+            hint.textContent = 'Falta escribir la "Acción a evaluar" arriba para desbloquear los botones.';
+            hint.className = 'text-xs text-orange-300';
+          } else {
+            hint.textContent = `Completá al menos una columna al 10/10 (vas ${prosFilled}/10 ventajas y ${consFilled}/10 desventajas).`;
+            hint.className = 'text-xs text-sky-300';
+          }
+        }
+
+        // Automatic verdict card (shows as soon as either column hits 10/10)
+        const vCard = document.getElementById('decVerdictCard');
+        if (vCard) {
+          if (colOk) {
+            const v = computeDecisionVerdict(prosFilled, consFilled, decDraft.mode);
+            vCard.className = `glass-card p-5 sm:p-6 border ${v.borderCls}`;
+            const iw = document.getElementById('decVerdictIconWrap');
+            const ic = document.getElementById('decVerdictIcon');
+            const vt = document.getElementById('decVerdictTitle');
+            const vd = document.getElementById('decVerdictDetail');
+            const vb = document.getElementById('decVerdictBadge');
+            if (iw) iw.className = `w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${v.iconWrapCls}`;
+            if (ic) ic.setAttribute('data-lucide', v.icon);
+            if (vt) vt.textContent = v.title;
+            if (vd) vd.textContent = v.detail;
+            if (vb) {
+              vb.textContent = v.badge;
+              vb.className = `px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap self-start sm:self-center ${v.badgeCls}`;
+            }
+            if (window.lucide) lucide.createIcons();
+          } else {
+            vCard.className = 'hidden glass-card p-5 sm:p-6 border';
+          }
+        }
+      }
+
+      function buildDecisionInputs() {
+        const prosWrap = document.getElementById('decProsList');
+        const consWrap = document.getElementById('decConsList');
+        const actionEl = document.getElementById('decActionInput');
+        if (actionEl && actionEl.value !== decDraft.action) actionEl.value = decDraft.action;
+        if (!prosWrap || !consWrap) return;
+
+        prosWrap.innerHTML = Array.from({ length: 10 }, (_, i) => `
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-blue-500/15 border border-blue-500/30 text-sky-300 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+            <input type="text" data-dec-pro="${i}" value="${escapeHtml(decDraft.pros[i] || '')}" placeholder="Ventaja ${i + 1}..." class="input-dark w-full px-3.5 py-2.5 text-sm min-w-0" />
+          </div>
+        `).join('');
+
+        consWrap.innerHTML = Array.from({ length: 10 }, (_, i) => `
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+            <input type="text" data-dec-con="${i}" value="${escapeHtml(decDraft.cons[i] || '')}" placeholder="Desventaja ${i + 1}..." class="input-dark w-full px-3.5 py-2.5 text-sm min-w-0" />
+          </div>
+        `).join('');
+
+        prosWrap.querySelectorAll('[data-dec-pro]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            decDraft.pros[Number(inp.dataset.decPro)] = inp.value;
+            saveDecDraft();
+            updateDecisionUI();
+          });
+        });
+        consWrap.querySelectorAll('[data-dec-con]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            decDraft.cons[Number(inp.dataset.decCon)] = inp.value;
+            saveDecDraft();
+            updateDecisionUI();
+          });
+        });
+        updateDecisionUI();
+      }
+
+      async function exportDecisionPDF(session) {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          toast('No se pudo cargar el generador PDF', 'orange');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const prosFilled = session.pros.filter(x => (x || '').trim()).length;
+        const consFilled = session.cons.filter(x => (x || '').trim()).length;
+        const verdict = computeDecisionVerdict(prosFilled, consFilled, session.mode);
+        const modeLabel = session.mode === 'dont' ? 'De no realizarlo' : 'De realizarlo';
+
+        // Header bar
+        doc.setFillColor(10, 18, 34);
+        doc.rect(0, 0, 210, 34, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(18);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Análisis de Decisiones 10×10', 14, 15);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(148, 197, 253);
+        doc.text(`Modo: ${modeLabel}   |   Fecha: ${fmtDateAR(session.date)}`, 14, 24);
+
+        // Action evaluated
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Acción evaluada:', 14, 44);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        const splitAction = doc.splitTextToSize(session.action, 182);
+        doc.text(splitAction, 14, 51);
+        const tableStartY = 54 + splitAction.length * 5.5;
+
+        // 10x10 table
+        const rows = Array.from({ length: 10 }, (_, i) => [
+          String(i + 1),
+          (session.pros[i] || '').trim() || '—',
+          (session.cons[i] || '').trim() || '—'
+        ]);
+
+        doc.autoTable({
+          startY: tableStartY,
+          head: [['#', `Ventajas (${prosFilled}/10)`, `Desventajas (${consFilled}/10)`]],
+          body: rows,
+          theme: 'grid',
+          headStyles: { fillColor: [29, 111, 216], textColor: 255, fontSize: 10, fontStyle: 'bold' },
+          styles: { fontSize: 9.5, cellPadding: 3.5, valign: 'middle', textColor: [30, 41, 59] },
+          columnStyles: {
+            0: { cellWidth: 12, halign: 'center', fontStyle: 'bold' },
+            1: { cellWidth: 85 },
+            2: { cellWidth: 85 }
+          },
+          margin: { left: 14, right: 14 }
+        });
+
+        // Verdict box
+        const finalY = (doc.lastAutoTable?.finalY || tableStartY + 90) + 10;
+        const [vr, vg, vb] = verdict.pdfColor;
+        doc.setFillColor(vr, vg, vb);
+        doc.roundedRect(14, finalY, 182, 26, 4, 4, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
+        doc.text('VEREDICTO FINAL', 20, finalY + 8.5);
+        doc.setFontSize(14);
+        doc.text(`${verdict.title}  (${prosFilled} V vs ${consFilled} D)`, 20, finalY + 17);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.text(verdict.detail, 20, finalY + 23);
+
+        const safeName = session.action.toLowerCase().replace(/[^a-z0-9]+/gi, '_').slice(0, 32) || 'decision';
+        const fileName = `Decision_10x10_${safeName}_${session.date}.pdf`;
+
+        try {
+          const blob = doc.output('blob');
+          const file = new File([blob], fileName, { type: 'application/pdf' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: `Análisis 10×10: ${session.action}`,
+              text: `${verdict.title} (${prosFilled} ventajas vs ${consFilled} desventajas)`,
+              files: [file]
+            });
+            toast('PDF listo para compartir', 'green');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        doc.save(fileName);
+        toast('PDF descargado', 'blue');
+      }
+
+      function renderDecisionsHistory() {
+        const list = document.getElementById('decHistoryList');
+        const cnt = document.getElementById('decHistoryCount');
+        const hist = getDecisionsHistory().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (cnt) cnt.textContent = hist.length;
+        if (!list) return;
+
+        if (hist.length === 0) {
+          list.innerHTML = `<div class="neu-inset rounded-2xl p-6 text-center text-xs text-slate-400">Todavía no guardaste ningún análisis 10×10.</div>`;
+          return;
+        }
+
+        list.innerHTML = hist.map(item => {
+          const pCount = (item.pros || []).filter(x => (x || '').trim()).length;
+          const cCount = (item.cons || []).filter(x => (x || '').trim()).length;
+          const v = computeDecisionVerdict(pCount, cCount, item.mode);
+          const modeLabel = item.mode === 'dont' ? 'De no realizarlo' : 'De realizarlo';
+          return `
+            <div class="neu-surface rounded-2xl p-4 border border-white/5 hover:border-blue-500/30 transition-all">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-sm font-bold text-white break-words">${escapeHtml(item.action)}</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${v.badgeCls}">${escapeHtml(v.title)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1">${fmtDateAR(item.date)} · ${modeLabel} · ${pCount} ventajas vs ${cCount} desventajas</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button data-dec-load="${item.id}" class="neu-btn px-3 py-2 rounded-xl text-xs font-semibold text-sky-300 flex items-center gap-1" title="Recargar en la tabla">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Recargar
+                  </button>
+                  <button data-dec-pdf="${item.id}" class="btn-blue px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1" title="PDF / Compartir">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF
+                  </button>
+                  <button data-dec-del="${item.id}" class="neu-btn p-2 rounded-xl text-slate-400 hover:text-orange-400" title="Eliminar">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-dec-load]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = getDecisionsHistory().find(x => x.id === btn.dataset.decLoad);
+            if (!it) return;
+            decDraft = {
+              action: it.action || '',
+              mode: it.mode === 'dont' ? 'dont' : 'do',
+              pros: Array.from({ length: 10 }, (_, i) => String(it.pros?.[i] || '')),
+              cons: Array.from({ length: 10 }, (_, i) => String(it.cons?.[i] || ''))
+            };
+            saveDecDraft();
+            buildDecisionInputs();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            toast('Sesión recargada en la tabla', 'blue');
+          });
+        });
+        list.querySelectorAll('[data-dec-pdf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = getDecisionsHistory().find(x => x.id === btn.dataset.decPdf);
+            if (it) exportDecisionPDF(it);
+          });
+        });
+        list.querySelectorAll('[data-dec-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = getDecisionsHistory().find(x => x.id === btn.dataset.decDel);
+            if (!it) return;
+            openConfirm('¿Eliminar análisis?', `Se borrará "${it.action}" del historial.`, () => {
+              state.decisions10x10 = getDecisionsHistory().filter(x => x.id !== it.id);
+              saveState();
+              renderDecisionsHistory();
+              toast('Análisis eliminado', 'orange');
+            });
+          });
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function initDecisionsEvents() {
+        loadDecDraft();
+        buildDecisionInputs();
+        renderDecisionsHistory();
+
+        const actionEl = document.getElementById('decActionInput');
+        if (actionEl) {
+          actionEl.addEventListener('input', () => {
+            decDraft.action = actionEl.value;
+            saveDecDraft();
+            updateDecisionUI();
+          });
+        }
+        document.getElementById('btnDecModeDo')?.addEventListener('click', () => {
+          decDraft.mode = 'do';
+          saveDecDraft();
+          updateDecisionUI();
+        });
+        document.getElementById('btnDecModeDont')?.addEventListener('click', () => {
+          decDraft.mode = 'dont';
+          saveDecDraft();
+          updateDecisionUI();
+        });
+        document.getElementById('btnDecClear')?.addEventListener('click', () => {
+          decDraft = { action: '', mode: 'do', pros: Array(10).fill(''), cons: Array(10).fill('') };
+          saveDecDraft();
+          buildDecisionInputs();
+          toast('Tabla limpia', 'blue');
+        });
+        document.getElementById('btnDecSave')?.addEventListener('click', () => {
+          const pCount = decDraft.pros.filter(x => x.trim()).length;
+          const cCount = decDraft.cons.filter(x => x.trim()).length;
+          if (!decDraft.action.trim() || (pCount < 10 && cCount < 10)) return;
+          const entry = {
+            id: uid('dec'),
+            action: decDraft.action.trim(),
+            mode: decDraft.mode,
+            date: TODAY_STR,
+            createdAt: Date.now(),
+            pros: decDraft.pros.map(x => x.trim()),
+            cons: decDraft.cons.map(x => x.trim())
+          };
+          state.decisions10x10 = getDecisionsHistory();
+          state.decisions10x10.unshift(entry);
+          saveState();
+          renderDecisionsHistory();
+          toast('Análisis 10×10 guardado en el historial', 'green');
+        });
+        document.getElementById('btnDecPdf')?.addEventListener('click', () => {
+          const pCount = decDraft.pros.filter(x => x.trim()).length;
+          const cCount = decDraft.cons.filter(x => x.trim()).length;
+          if (!decDraft.action.trim() || (pCount < 10 && cCount < 10)) return;
+          exportDecisionPDF({
+            action: decDraft.action.trim(),
+            mode: decDraft.mode,
+            date: TODAY_STR,
+            pros: decDraft.pros.map(x => x.trim()),
+            cons: decDraft.cons.map(x => x.trim())
+          });
+        });
+      }
+
       window.addEventListener('load', () => {
         initParallax();
         initEvents();
+        initDecisionsEvents();
         
         renderAll();
         updateDockIndicator();
-        initDeviceAndVoice();
+        initCloudSync();
       });
+
       window.addEventListener('resize', updateDockIndicator);
     })();
   </script>
